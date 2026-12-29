@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Modules\Core\Enums\UserRole;
-use App\Modules\Core\Models\User;
+use App\Modules\Auth\Enums\UserRole;
+use App\Modules\Auth\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;

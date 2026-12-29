@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Modules\Core\Dtos;
+namespace App\Modules\Auth\Dtos;
 
-use App\Modules\Core\Enums\UserRole;
+use App\Modules\Auth\Enums\UserRole;
 use SensitiveParameter;
 
 final readonly class CreateUserDto

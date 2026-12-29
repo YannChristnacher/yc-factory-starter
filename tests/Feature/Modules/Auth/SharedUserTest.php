@@ -1,6 +1,6 @@
 <?php
 
-use App\Modules\Core\Models\User;
+use App\Modules\Auth\Models\User;
 use Inertia\Testing\AssertableInertia;
 
 test('sends only the full name of the user to the front', function () {

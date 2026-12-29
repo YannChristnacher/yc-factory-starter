@@ -1,7 +1,7 @@
 <?php
 
-use App\Modules\Core\Enums\UserRole;
-use App\Modules\Core\Models\User;
+use App\Modules\Auth\Enums\UserRole;
+use App\Modules\Auth\Models\User;
 use Spatie\Permission\Models\Role;
 
 test('creates exactly the roles of the enum with the migrations', function () {

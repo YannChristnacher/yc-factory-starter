@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Modules\Core\Console\Commands;
+namespace App\Modules\Auth\Console\Commands;
 
-use App\Modules\Core\Dtos\CreateUserDto;
-use App\Modules\Core\Enums\UserRole;
-use App\Modules\Core\Models\User;
-use App\Modules\Core\Services\UserService;
+use App\Modules\Auth\Dtos\CreateUserDto;
+use App\Modules\Auth\Enums\UserRole;
+use App\Modules\Auth\Models\User;
+use App\Modules\Auth\Services\UserService;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;

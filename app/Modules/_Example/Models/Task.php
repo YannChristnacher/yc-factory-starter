@@ -3,7 +3,7 @@
 namespace App\Modules\_Example\Models;
 
 use App\Modules\_Example\Enums\TaskStatus;
-use App\Modules\Core\Models\User;
+use App\Modules\Auth\Models\User;
 use Database\Factories\TaskFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;

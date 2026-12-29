@@ -1,6 +1,6 @@
 <?php
 
-use App\Modules\Core\Models\User;
+use App\Modules\Auth\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Support\Facades\Hash;
 

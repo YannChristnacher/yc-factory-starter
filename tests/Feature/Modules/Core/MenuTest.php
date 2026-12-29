@@ -1,8 +1,8 @@
 <?php
 
+use App\Modules\Auth\Models\User;
 use App\Modules\Core\Contracts\MenuDefinition;
 use App\Modules\Core\Dtos\MenuItem;
-use App\Modules\Core\Models\User;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Testing\AssertableInertia;
 

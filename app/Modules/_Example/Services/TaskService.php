@@ -4,7 +4,7 @@ namespace App\Modules\_Example\Services;
 
 use App\Modules\_Example\Enums\TaskStatus;
 use App\Modules\_Example\Models\Task;
-use App\Modules\Core\Models\User;
+use App\Modules\Auth\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Validation\ValidationException;
 

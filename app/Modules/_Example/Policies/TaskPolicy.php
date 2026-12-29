@@ -3,7 +3,7 @@
 namespace App\Modules\_Example\Policies;
 
 use App\Modules\_Example\Models\Task;
-use App\Modules\Core\Models\User;
+use App\Modules\Auth\Models\User;
 
 /**
  * The user is nullable because the starter has no login yet: without it, Laravel denies every guest.

@@ -2,7 +2,7 @@
 
 use App\Modules\_Example\Enums\TaskStatus;
 use App\Modules\_Example\Models\Task;
-use App\Modules\Core\Models\User;
+use App\Modules\Auth\Models\User;
 use Inertia\Testing\AssertableInertia;
 
 test('lists tasks with their status and permissions', function () {

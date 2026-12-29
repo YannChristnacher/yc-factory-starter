@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Modules\Core\Services;
+namespace App\Modules\Auth\Services;
 
-use App\Modules\Core\Dtos\CreateUserDto;
-use App\Modules\Core\Enums\UserRole;
-use App\Modules\Core\Models\User;
+use App\Modules\Auth\Dtos\CreateUserDto;
+use App\Modules\Auth\Enums\UserRole;
+use App\Modules\Auth\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;

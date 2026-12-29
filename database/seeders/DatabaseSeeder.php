@@ -2,10 +2,10 @@
 
 namespace Database\Seeders;
 
-use App\Modules\Core\Dtos\CreateUserDto;
-use App\Modules\Core\Enums\UserRole;
-use App\Modules\Core\Models\User;
-use App\Modules\Core\Services\UserService;
+use App\Modules\Auth\Dtos\CreateUserDto;
+use App\Modules\Auth\Enums\UserRole;
+use App\Modules\Auth\Models\User;
+use App\Modules\Auth\Services\UserService;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 

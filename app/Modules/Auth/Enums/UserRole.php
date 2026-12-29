@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\Core\Enums;
+namespace App\Modules\Auth\Enums;
 
 /**
  * Each case must exist in the roles table: add a migration with every new role.

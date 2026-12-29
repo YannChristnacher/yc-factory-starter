@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Modules\Core\Http\Resources;
+namespace App\Modules\Auth\Http\Resources;
 
-use App\Modules\Core\Models\User;
+use App\Modules\Auth\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 

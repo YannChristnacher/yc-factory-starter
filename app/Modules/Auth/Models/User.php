@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\Core\Models;
+namespace App\Modules\Auth\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
