@@ -1,6 +1,6 @@
 # Utilisateurs et rôles
 
-Statut : développement
+Statut : livré
 
 ## Contexte et objectif
 
@@ -127,5 +127,27 @@ L'objectif est de disposer d'un utilisateur complet (prénom, nom, email, mot de
 - Un seul rôle par utilisateur : Spatie autorise le cumul, la règle est donc portée par le service. Un appel direct à `assignRole()` la contournerait.
 - Les rôles sont créés par migration, et non par seeder comme dans la documentation de Spatie, pour être toujours présents en production et dans les tests.
 - La locale de l'application passe de `en` à `fr` : sans elle, les erreurs de la commande (CA11) seraient en anglais. La traduction servira aussi aux formulaires de connexion.
+- Le doublon d'email est détecté par la contrainte d'unicité de la base, traduite en `ValidationException`, plutôt que par une recherche préalable : deux créations simultanées sont aussi couvertes.
+- Tâche 6 : le test en production lance la vraie commande `db:seed --force` au lieu d'appeler `run()` directement, car le seeder reçoit `UserService` par injection. Le critère vérifié ne change pas.
+- La factory utilise `assignRole()` et `syncRoles()` directement : elle prépare des données de test et reste hors de la règle de `docs/archi.md`.
 
 ## Livraison
+
+Vérifications passées : Pint, PHPStan, Pest (104 tests), `vp check`, `vue-tsc`, Vitest (24 tests) et build. Migrations exécutées et annulées sur MySQL.
+
+| Critère    | Preuve                                                                                         |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| CA1        | `UserTest`, `UserServiceTest`                                                                  |
+| CA2, CA3   | `UserTest`                                                                                     |
+| CA4        | `UserTest` (base), `UserServiceTest` et `CreateAdminCommandTest` (message)                     |
+| CA5        | `RoleTest`, et les deux rôles présents dans MySQL après `migrate`                              |
+| CA6 à CA9  | `UserServiceTest`                                                                              |
+| CA10, CA11 | `CreateAdminCommandTest`, `LocaleTest`                                                         |
+| CA12       | `CreateAdminCommandTest` (ni argument ni option) ; masquage vérifié dans un vrai terminal      |
+| CA13, CA14 | `DatabaseSeederTest`                                                                           |
+| CA15, CA16 | `SharedUserTest` ; affichage vérifié dans Chromium, avec une session créée à la main pour CA15 |
+
+À prévoir avec la connexion :
+
+- Traduire `auth.php`, `passwords.php` et `pagination.php` : seul `validation.php` existe en français.
+- `email_verified_at` reste vide pour les comptes créés par `UserService`, y compris les admins.
