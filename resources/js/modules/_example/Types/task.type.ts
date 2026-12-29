@@ -1,4 +1,3 @@
-
 import type { BadgeProps } from '@nuxt/ui';
 
 /** The list of statuses, their labels and colors live in the PHP enum only. */
