@@ -7,14 +7,18 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 /**
  * @property int $id
- * @property string $name
+ * @property string $first_name
+ * @property string $last_name
+ * @property-read string $full_name
  * @property string $email
  * @property Carbon|null $email_verified_at
  * @property string $password
@@ -22,7 +26,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['first_name', 'last_name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 // Laravel only guesses factories for models in App\Models.
 #[UseFactory(UserFactory::class)]
@@ -30,6 +34,24 @@ class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    /**
+     * @return Attribute<non-falsy-string, never>
+     */
+    protected function fullName(): Attribute
+    {
+        return Attribute::get(fn (): string => "{$this->first_name} {$this->last_name}");
+    }
+
+    /**
+     * Some databases compare emails case-sensitively: a single case keeps them unique everywhere.
+     *
+     * @return Attribute<string, string>
+     */
+    protected function email(): Attribute
+    {
+        return Attribute::set(fn (string $value): string => Str::lower($value));
+    }
 
     /**
      * Get the attributes that should be cast.
