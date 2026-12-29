@@ -1,7 +1,9 @@
+import { ref } from 'vue';
 import {
     editUserUrl,
     newUserUrl,
 } from '@/modules/administration/Services/user.service';
+import type { UserRow } from '@/modules/administration/Types/user.type';
 import {
     formatDate,
     formatDateTime,
@@ -18,6 +20,16 @@ const columns: DataTableColumn[] = [
 ];
 
 export const useUserTable = () => {
+    const userToDelete = ref<UserRow | null>(null);
+
+    const onDeleteClick = (user: UserRow) => {
+        userToDelete.value = user;
+    };
+
+    const onDeleteClose = () => {
+        userToDelete.value = null;
+    };
+
     const lastLogin = (date: string | null) =>
         date ? formatDateTime(date) : 'Jamais';
 
@@ -29,5 +41,8 @@ export const useUserTable = () => {
         createdAt,
         createUrl: newUserUrl(),
         editUserUrl,
+        userToDelete,
+        onDeleteClick,
+        onDeleteClose,
     };
 };

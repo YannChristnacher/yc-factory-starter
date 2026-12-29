@@ -58,3 +58,10 @@ export interface UserFormProps {
     user?: EditedUser;
     defaultRole?: string;
 }
+
+export interface DeleteUserModalProps {
+    /** The modal is open when there is a user to delete. */
+    user: UserRow | null;
+}
+
+export type DeleteUserModalEmits = (event: 'close') => void;

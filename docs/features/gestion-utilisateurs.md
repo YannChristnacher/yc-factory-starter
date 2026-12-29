@@ -87,7 +87,7 @@ L'objectif est d'ouvrir une section « Administration », réservée au rôle `a
 | 4   | Liste des utilisateurs            | CA1 à CA11, CA13, CA20            | [x]  |
 | 5   | Création                          | CA2, CA3, CA14, CA15              | [x]  |
 | 6   | Modification                      | CA2, CA3, CA16 à CA19, CA21, CA25 | [x]  |
-| 7   | Suppression                       | CA2, CA3, CA22 à CA25             | [ ]  |
+| 7   | Suppression                       | CA2, CA3, CA22 à CA25             | [x]  |
 | 8   | Documentation et parcours complet | CA1, CA11, CA13, CA22 (affichage) | [ ]  |
 
 ### Tâche 1 : dernière connexion

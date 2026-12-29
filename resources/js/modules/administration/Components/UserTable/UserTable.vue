@@ -1,12 +1,21 @@
 <script setup lang="ts">
+import DeleteUserModal from '@/modules/administration/Components/DeleteUserModal/DeleteUserModal.vue';
 import { useUserTable } from '@/modules/administration/Components/UserTable/userTable';
 import type { UserTableProps } from '@/modules/administration/Types/user.type';
 import DataTable from '@/modules/core/Components/DataTable/DataTable.vue';
 
 defineProps<UserTableProps>();
 
-const { columns, lastLogin, createdAt, createUrl, editUserUrl } =
-    useUserTable();
+const {
+    columns,
+    lastLogin,
+    createdAt,
+    createUrl,
+    editUserUrl,
+    userToDelete,
+    onDeleteClick,
+    onDeleteClose,
+} = useUserTable();
 </script>
 
 <template>
@@ -46,6 +55,16 @@ const { columns, lastLogin, createdAt, createUrl, editUserUrl } =
                 size="sm"
                 :aria-label="`Modifier ${row.name}`"
             />
+            <UButton
+                v-if="row.can.delete"
+                icon="i-lucide-trash-2"
+                color="error"
+                variant="ghost"
+                size="sm"
+                :aria-label="`Supprimer ${row.name}`"
+                @click="onDeleteClick(row)"
+            />
         </template>
     </DataTable>
+    <DeleteUserModal :user="userToDelete" @close="onDeleteClose" />
 </template>

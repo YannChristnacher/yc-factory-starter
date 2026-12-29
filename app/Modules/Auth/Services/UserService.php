@@ -99,6 +99,19 @@ class UserService
         return DB::transaction(fn (): User => $user->syncRoles($role));
     }
 
+    /**
+     * Permanent. The database also deletes what belongs to the user.
+     */
+    public function delete(User $user): void
+    {
+        DB::transaction(function () use ($user): void {
+            // Password links are stored by email: this one would work for the next owner of the address.
+            Password::deleteToken($user);
+
+            $user->delete();
+        });
+    }
+
     public function recordLogin(User $user): void
     {
         // The account itself has not changed: keep its update date.

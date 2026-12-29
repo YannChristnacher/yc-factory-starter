@@ -77,4 +77,16 @@ class UserController extends PageController
 
         return to_route('administration.users.index');
     }
+
+    public function destroy(User $user): RedirectResponse
+    {
+        Gate::authorize('delete', $user);
+
+        $this->users->delete($user);
+
+        $this->alert->success("L’utilisateur {$user->full_name} a été supprimé.");
+
+        // Keeps the search, the filter and the sort, which are in the URL.
+        return back(fallback: route('administration.users.index'));
+    }
 }

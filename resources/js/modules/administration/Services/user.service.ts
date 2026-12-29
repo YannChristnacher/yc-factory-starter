@@ -1,6 +1,8 @@
 import type { InertiaForm } from '@inertiajs/vue3';
+import { router } from '@inertiajs/vue3';
 import {
     create,
+    destroy,
     edit,
     index,
     store,
@@ -30,4 +32,9 @@ export const updateUser = (
     id: number,
 ): void => {
     form.submit(update(id), clearPasswords(form));
+};
+
+export const deleteUser = (user: UserRow, onFinish: () => void): void => {
+    // The state of the table is kept, but the page goes up to the message.
+    router.visit(destroy(user.id), { preserveState: true, onFinish });
 };

@@ -2,9 +2,17 @@ import type { InertiaForm } from '@inertiajs/vue3';
 import { describe, expect, it, vi } from 'vite-plus/test';
 import {
     createUser,
+    deleteUser,
     updateUser,
 } from '@/modules/administration/Services/user.service';
-import type { UserFormData } from '@/modules/administration/Types/user.type';
+import type {
+    UserFormData,
+    UserRow,
+} from '@/modules/administration/Types/user.type';
+
+const visit = vi.hoisted(() => vi.fn());
+
+vi.mock('@inertiajs/vue3', () => ({ router: { visit } }));
 
 describe('user.service', () => {
     it.each([
@@ -40,4 +48,15 @@ describe('user.service', () => {
             );
         },
     );
+
+    it('deletes a user and keeps the state of the table', () => {
+        const onFinish = vi.fn();
+
+        deleteUser({ id: 7 } as UserRow, onFinish);
+
+        expect(visit).toHaveBeenCalledExactlyOnceWith(
+            { url: '/administration/users/7', method: 'delete' },
+            { preserveState: true, onFinish },
+        );
+    });
 });
