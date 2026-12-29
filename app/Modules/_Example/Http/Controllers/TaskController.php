@@ -7,13 +7,14 @@ use App\Modules\_Example\Http\Requests\UpdateTaskRequest;
 use App\Modules\_Example\Http\Resources\TaskResource;
 use App\Modules\_Example\Models\Task;
 use App\Modules\_Example\Services\TaskService;
+use App\Modules\Core\Dtos\PageDto;
+use App\Modules\Core\Http\Controllers\PageController;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Inertia\Inertia;
 use Inertia\Response;
 
-class TaskController
+class TaskController extends PageController
 {
     public function __construct(private readonly TaskService $tasks) {}
 
@@ -21,11 +22,15 @@ class TaskController
     {
         $tasks = $this->tasks->listFor($request->user());
 
-        return Inertia::render('modules/_example/Pages/Index', [
-            // resolve() removes the "data" wrapper, so the page receives a plain list.
-            'tasks' => TaskResource::collection($tasks)->resolve($request),
-            'remaining' => $this->tasks->countRemaining($tasks),
-        ]);
+        return $this->renderPage(new PageDto(
+            component: 'modules/_example/Pages/Index',
+            title: 'Tâches',
+            props: [
+                // resolve() removes the "data" wrapper, so the page receives a plain list.
+                'tasks' => TaskResource::collection($tasks)->resolve($request),
+                'remaining' => $this->tasks->countRemaining($tasks),
+            ],
+        ));
     }
 
     public function store(StoreTaskRequest $request): RedirectResponse

@@ -3,16 +3,19 @@ import { Head } from '@inertiajs/vue3';
 import TaskForm from '@/modules/_example/Components/TaskForm/TaskForm.vue';
 import TaskItem from '@/modules/_example/Components/TaskItem/TaskItem.vue';
 import type { IndexProps } from '@/modules/_example/Types/task.type';
+import { usePageMeta } from '@/modules/core/Services/page.service';
 
 defineProps<IndexProps>();
+
+const { title } = usePageMeta();
 </script>
 
 <template>
-    <Head title="Tâches" />
+    <Head :title="title" />
     <UContainer class="max-w-2xl py-10">
         <UCard>
             <template #header>
-                <h1 class="text-lg font-semibold">Tâches</h1>
+                <h1 class="text-lg font-semibold">{{ title }}</h1>
                 <p class="text-sm text-muted">Restantes : {{ remaining }}</p>
             </template>
             <TaskForm />

@@ -25,6 +25,11 @@ test('lists tasks with their status and permissions', function () {
             ]));
 });
 
+test('sends the title of the page', function () {
+    $this->get(route('example.tasks.index'))
+        ->assertInertia(fn (AssertableInertia $page) => $page->where('page.title', 'Tâches'));
+});
+
 test('lists only public tasks and those of the user', function () {
     $user = User::factory()->create();
     $public = Task::factory()->create();
