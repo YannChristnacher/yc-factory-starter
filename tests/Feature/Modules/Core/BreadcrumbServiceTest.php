@@ -30,8 +30,8 @@ test('lists the parents with a link, then the current page without one', functio
         ->push('Page', route('test.page')));
 
     $this->get('/test-page')->assertOk()->assertExactJson([
-        ['label' => 'Accueil', 'to' => route('home')],
-        ['label' => 'Tâches', 'to' => route('example.tasks.index')],
+        ['label' => 'Accueil', 'to' => '/'],
+        ['label' => 'Tâches', 'to' => '/example/tasks'],
         ['label' => 'Page'],
     ]);
 });
@@ -46,9 +46,36 @@ test('gives the route parameters to the definition', function () {
         ->push('Modifier'));
 
     $this->get("/test-tasks/{$task->id}/edit")->assertOk()->assertExactJson([
-        ['label' => 'Écrire la doc', 'to' => url("/test-tasks/{$task->id}")],
+        ['label' => 'Écrire la doc', 'to' => "/test-tasks/{$task->id}"],
         ['label' => 'Modifier'],
     ]);
+});
+
+test('makes internal links relative', function (string $path, string $expected) {
+    routeWithBreadcrumbs('/test-page', 'test.page');
+    Breadcrumbs::for('test.page', fn (Generator $trail) => $trail
+        ->push('Parent', route('home').$path)
+        ->push('Page'));
+
+    $this->get('/test-page')->assertOk()->assertJsonPath('0.to', $expected);
+})->with([
+    'home' => ['', '/'],
+    'home with a query' => ['?page=2', '/?page=2'],
+    'path with a query' => ['/tasks?page=2', '/tasks?page=2'],
+]);
+
+test('keeps external links unchanged', function () {
+    // The second one only starts like the URL of the application.
+    $links = ['https://example.com/docs', route('home').'.example.com/docs'];
+    routeWithBreadcrumbs('/test-page', 'test.page');
+    Breadcrumbs::for('test.page', fn (Generator $trail) => $trail
+        ->push('First', $links[0])
+        ->push('Second', $links[1])
+        ->push('Page'));
+
+    $this->get('/test-page')->assertOk()
+        ->assertJsonPath('0.to', $links[0])
+        ->assertJsonPath('1.to', $links[1]);
 });
 
 test('fails outside production when the breadcrumbs cannot be found', function (?string $name, string $exception) {

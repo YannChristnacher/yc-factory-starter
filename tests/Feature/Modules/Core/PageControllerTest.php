@@ -49,7 +49,7 @@ test('sends the title, the subtitle, the breadcrumbs and the free props', functi
             ->where('page', [
                 'title' => 'Titre',
                 'subtitle' => 'Sous-titre',
-                'breadcrumbs' => [['label' => 'Accueil', 'to' => route('home')], ['label' => 'Page']],
+                'breadcrumbs' => [['label' => 'Accueil', 'to' => '/'], ['label' => 'Page']],
             ])
             ->where('title', 'Article')
             ->where('count', 3));

@@ -29,8 +29,23 @@ class BreadcrumbService
         return array_values($items
             ->map(fn (object $item, int $index): array => $index === $last || $item->url === null
                 ? ['label' => $item->title]
-                : ['label' => $item->title, 'to' => $item->url])
+                : ['label' => $item->title, 'to' => $this->withoutOwnHost($item->url)])
             ->all());
+    }
+
+    /**
+     * Nuxt UI treats any absolute URL as external: the link would reload the whole page
+     * instead of going through Inertia.
+     */
+    private function withoutOwnHost(string $url): string
+    {
+        $host = request()->getSchemeAndHttpHost();
+
+        if (! preg_match('~^'.preg_quote($host, '~').'(?=[/?#]|$)~', $url)) {
+            return $url;
+        }
+
+        return '/'.ltrim(substr($url, strlen($host)), '/');
     }
 
     /**

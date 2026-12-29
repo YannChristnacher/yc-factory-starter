@@ -48,7 +48,7 @@ L'objectif est d'ajouter un fil d'Ariane décrit dans le back, module par module
 | 1   | Package, définitions et service | CA1 à CA6                | [x]  |
 | 2   | Envoi par `PageController`      | CA1, CA5, CA6, CA8, CA10 | [x]  |
 | 3   | Composable                      | CA7                      | [x]  |
-| 4   | Affichage dans l'exemple        | CA9, CA10                | [ ]  |
+| 4   | Affichage dans l'exemple        | CA9, CA10                | [x]  |
 | 5   | Documentation                   | aucun (périmètre)        | [ ]  |
 
 ### Tâche 1 : package, définitions et service (CA1, CA2, CA3, CA4, CA5, CA6)
@@ -90,5 +90,6 @@ L'objectif est d'ajouter un fil d'Ariane décrit dans le back, module par module
 - Le libellé d'un élément est écrit dans le fichier de définitions, indépendamment du titre de la page : les deux peuvent différer.
 - Le package ajoute une dépendance ancienne, `facade/ignition-contracts`, limitée à des interfaces.
 - En production avec `config:cache`, un nouveau fichier de définitions n'est pris en compte qu'après régénération du cache.
+- Liens internes relatifs : la vérification de la tâche 4 dans Chromium a montré que Nuxt UI traite toute URL absolue comme externe, donc recharge la page (CA9). `BreadcrumbService` retire l'hôte de l'application, pour que les définitions gardent `route()` tel quel. Les tests des tâches 1 et 2, qui attendaient des URL absolues, ont été corrigés, car ils contredisaient CA9.
 
 ## Livraison

@@ -7,12 +7,13 @@ import { usePageMeta } from '@/modules/core/Services/page.service';
 
 defineProps<IndexProps>();
 
-const { title } = usePageMeta();
+const { title, breadcrumbs } = usePageMeta();
 </script>
 
 <template>
     <Head :title="title" />
     <UContainer class="max-w-2xl py-10">
+        <UBreadcrumb :items="breadcrumbs" class="mb-4" />
         <UCard>
             <template #header>
                 <h1 class="text-lg font-semibold">{{ title }}</h1>

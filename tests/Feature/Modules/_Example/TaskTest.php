@@ -33,7 +33,7 @@ test('sends the title of the page', function () {
 test('sends the breadcrumbs of the page', function () {
     $this->get(route('example.tasks.index'))
         ->assertInertia(fn (AssertableInertia $page) => $page->where('page.breadcrumbs', [
-            ['label' => 'Accueil', 'to' => route('home')],
+            ['label' => 'Accueil', 'to' => '/'],
             ['label' => 'Tâches'],
         ]));
 });
