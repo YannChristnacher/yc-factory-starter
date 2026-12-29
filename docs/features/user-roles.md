@@ -68,7 +68,7 @@ L'objectif est de disposer d'un utilisateur complet (prénom, nom, email, mot de
 | 3   | Spatie et rôles                    | CA5                   | [x]  |
 | 4   | Service utilisateur                | CA1, CA4, CA6 à CA9   | [x]  |
 | 5   | Commande de création d'un admin    | CA10 à CA12           | [x]  |
-| 6   | Comptes de développement           | CA13, CA14            | [ ]  |
+| 6   | Comptes de développement           | CA13, CA14            | [x]  |
 | 7   | Documentation                      | aucun (périmètre)     | [ ]  |
 
 ### Tâche 1 : messages de validation en français
