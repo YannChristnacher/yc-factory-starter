@@ -1,6 +1,6 @@
 # Profil utilisateur
 
-Statut : cadrage
+Statut : développement
 
 ## Contexte et objectif
 
@@ -14,8 +14,8 @@ L'objectif est d'activer ces deux entrées et d'ajouter une page où chaque util
 
 - La déconnexion depuis le menu utilisateur.
 - Une page de profil, `/profile`, ouverte à tout utilisateur connecté quel que soit son rôle, avec deux formulaires indépendants :
-  - « Informations » : prénom, nom et adresse email ;
-  - « Mot de passe » : nouveau mot de passe et confirmation.
+    - « Informations » : prénom, nom et adresse email ;
+    - « Mot de passe » : nouveau mot de passe et confirmation.
 - La mise à jour de `docs/archi.md` si une règle change.
 
 ### Exclu
@@ -56,11 +56,49 @@ L'objectif est d'activer ces deux entrées et d'ajouter une page où chaque util
 
 ## Plan
 
-À rédiger après validation du périmètre.
+| #   | Tâche                          | Critères                    | Fait |
+| --- | ------------------------------ | --------------------------- | ---- |
+| 1   | Déconnexion                    | CA1, CA2, CA3, CA12         | [ ]  |
+| 2   | Page de profil et informations | CA1, CA4 à CA8, CA12 à CA14 | [ ]  |
+| 3   | Changement de mot de passe     | CA9 à CA14                  | [ ]  |
+| 4   | Documentation                  | aucun (périmètre)           | [ ]  |
+
+### Tâche 1 : déconnexion
+
+- `routes/web/auth.php` : `POST /logout` (`auth.logout`), hors du groupe `guest` et hors de `/auth/`, donc protégée par défaut.
+- `LoginController::destroy()` : appelle le service, invalide la session, renouvelle le jeton CSRF et redirige vers la connexion.
+- `AuthService::logout()` : utilise `logoutCurrentDevice()`. `logout()` changerait le jeton « Rester connecté » commun à tous les appareils, ce que CA3 exclut.
+- Front, `core` : `Services/session.service.ts` (`logout()`), appelé par « Déconnexion » dans `Components/UserMenu/userMenu.ts`. « Profil » reste désactivé jusqu'à la tâche 2.
+- Tests, `tests/Feature/Modules/Auth/LogoutTest.php` : redirection et page protégée ensuite, session invalidée, cookie « Rester connecté » supprimé, autre appareil toujours connecté (session ouverte et cookie seul), visiteur renvoyé vers la connexion. `session.service.test.ts` : route et méthode appelées.
+
+### Tâche 2 : page de profil et informations
+
+- `routes/web/auth.php` : `GET /profile` (`auth.profile.edit`) et `PUT /profile` (`auth.profile.update`), sans identifiant dans l'URL. `routes/breadcrumbs/auth.php` : Accueil > Profil.
+- `Http/Controllers/ProfileController.php` : `edit()` et `update()`, toujours sur `$request->user()`.
+- `Http/Requests/UpdateProfileRequest.php` : champs obligatoires, 255 caractères au plus, format de l'email.
+- `Http/Resources/ProfileResource.php` : prénom, nom et email, pour cette page seulement. `UserResource`, envoyée partout, ne change pas.
+- `Dtos/UpdateProfileDto.php` et `UserService::updateProfile()` : si l'email change, supprime le lien de mot de passe perdu en attente. L'unicité s'appuie sur la base, comme `create()` ; la conversion de l'erreur est extraite dans une méthode privée commune.
+- Front, `auth` : page `Pages/Profile.vue`, composant `Components/ProfileForm`, `Services/profile.service.ts`, `Types/profile.type.ts`. « Profil » est activé dans `userMenu.ts`.
+- Tests, `tests/Feature/Modules/Auth/ProfileTest.php` : page et valeurs, pour chaque rôle ; modification, message et nom partagé ; connexion avec le nouvel email et refus de l'ancien ; validation ; email déjà pris ; email inchangé ; visiteur ; identifiant, rôle et mot de passe envoyés en plus ignorés ; ancien lien refusé. `profile.service.test.ts`.
+
+### Tâche 3 : changement de mot de passe
+
+- `routes/web/auth.php` : `PUT /profile/password` (`auth.profile.password.update`).
+- `Http/Controllers/ProfilePasswordController.php`, `Http/Requests/UpdatePasswordRequest.php` : mêmes règles que `ResetPasswordRequest`.
+- `UserService::changePassword()` : change le mot de passe et le jeton « Rester connecté », et supprime le lien en attente. `PasswordResetService::reset()` l'utilise aussi, au lieu de dupliquer cette logique.
+- Front, `auth` : composant `Components/PasswordForm`, ajouté à `Pages/Profile.vue` ; les deux champs sont vidés après l'envoi.
+- Tests, `tests/Feature/Modules/Auth/ProfilePasswordTest.php` : succès, message et session conservée ; mot de passe vide, trop faible, mal confirmé ; autre appareil déconnecté (session ouverte et cookie seul) ; visiteur ; données en plus ignorées ; ancien lien refusé. `profile.service.test.ts`. Les tests de `ResetPasswordTest` ne changent pas.
+
+### Tâche 4 : documentation
+
+- `docs/archi.md` : changer un mot de passe uniquement avec `UserService`, et place de la déconnexion et du profil. Pas de test.
+- Parcours complet dans un navigateur : menu (CA1), deux formulaires, affichage mobile. L'affichage n'a pas de test dédié.
 
 ## Décisions et écarts
 
 - L'email change immédiatement, sans confirmation ni message à l'ancienne adresse, et aucun changement ne demande le mot de passe actuel : choix de l'utilisateur au cadrage. Conséquence acceptée : une session laissée ouverte suffit à prendre le contrôle du compte.
 - Le profil révèle qu'une adresse est déjà utilisée (CA8). La règle « ne jamais révéler si un compte existe » vise les pages ouvertes aux visiteurs ; ici, sans message, l'utilisateur ne comprendrait pas le refus.
+- Le menu utilisateur est dans `core`, qui ne doit pas dépendre d'un module : il importe seulement les routes nommées générées par Wayfinder (`@/routes`), aucun code du module `auth`.
+- `email_verified_at` n'est pas modifié quand l'email change : l'application ne s'en sert pas. À revoir si la vérification de l'email est ajoutée.
 
 ## Livraison
