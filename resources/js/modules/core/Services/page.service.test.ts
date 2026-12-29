@@ -47,6 +47,34 @@ describe('page.service', () => {
         expect(usePageMeta().breadcrumbs.value).toEqual([]);
     });
 
+    it('hides the breadcrumbs that only repeat the title', () => {
+        const page = visitPage({
+            title: 'Home',
+            subtitle: null,
+            breadcrumbs: [],
+        });
+        const { hasBreadcrumbs } = usePageMeta();
+        expect(hasBreadcrumbs.value).toBe(false);
+
+        page.props = {
+            page: {
+                title: 'Home',
+                subtitle: null,
+                breadcrumbs: [{ label: 'Home' }],
+            },
+        };
+        expect(hasBreadcrumbs.value).toBe(false);
+
+        page.props = {
+            page: {
+                title: 'Title',
+                subtitle: null,
+                breadcrumbs: [{ label: 'Home', to: '/' }, { label: 'Title' }],
+            },
+        };
+        expect(hasBreadcrumbs.value).toBe(true);
+    });
+
     it('follows the navigation', () => {
         const page = visitPage({
             title: 'First',

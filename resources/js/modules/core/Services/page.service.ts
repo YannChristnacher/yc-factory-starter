@@ -9,6 +9,8 @@ export const usePageMeta = () => {
     const title = computed(() => page.props.page.title);
     const subtitle = computed(() => page.props.page.subtitle);
     const breadcrumbs = computed(() => page.props.page.breadcrumbs);
+    // Alone, the current page only repeats the title.
+    const hasBreadcrumbs = computed(() => breadcrumbs.value.length > 1);
 
-    return { title, subtitle, breadcrumbs };
+    return { title, subtitle, breadcrumbs, hasBreadcrumbs };
 };

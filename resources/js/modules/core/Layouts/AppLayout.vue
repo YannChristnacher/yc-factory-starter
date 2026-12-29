@@ -1,9 +1,15 @@
 <script setup lang="ts">
+import { Head } from '@inertiajs/vue3';
 import { fr } from '@nuxt/ui/locale';
+import AppHeader from '@/modules/core/Components/AppHeader/AppHeader.vue';
 import AppSidebar from '@/modules/core/Components/AppSidebar/AppSidebar.vue';
+import { usePageMeta } from '@/modules/core/Services/page.service';
+
+const { title } = usePageMeta();
 </script>
 
 <template>
+    <Head :title="title" />
     <UApp :locale="fr">
         <!-- Outside Nuxt, the default "cookie" storage does not save anything. -->
         <UDashboardGroup storage="local" unit="rem">
@@ -16,7 +22,10 @@ import AppSidebar from '@/modules/core/Components/AppSidebar/AppSidebar.vue';
                 </header>
                 <!-- The page scrolls here, so Inertia must reset this element between pages. -->
                 <main class="flex-1 overflow-y-auto" scroll-region>
-                    <slot />
+                    <UContainer class="py-8">
+                        <AppHeader />
+                        <slot />
+                    </UContainer>
                 </main>
             </div>
         </UDashboardGroup>
