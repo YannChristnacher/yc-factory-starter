@@ -72,7 +72,7 @@ L'objectif est d'ajouter un menu latéral gauche. Le back définit les items et 
 | 2   | Définition de l'app et envoi | CA1, CA3, CA5, CA6, CA16 | [x]  |
 | 3   | Icônes et textes français    | CA10, CA12               | [x]  |
 | 4   | Service front                | CA13, CA14               | [x]  |
-| 5   | Composants et layout         | CA9 à CA16               | [ ]  |
+| 5   | Composants et layout         | CA9 à CA16               | [x]  |
 | 6   | Documentation                | aucun (périmètre)        | [ ]  |
 
 ### Tâche 1 : item et préparation du menu

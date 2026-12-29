@@ -8,3 +8,8 @@ export interface MenuEntry {
     active: boolean;
     children: MenuEntry[];
 }
+
+export interface UserMenuProps {
+    /** Only shows the icon. */
+    collapsed?: boolean;
+}

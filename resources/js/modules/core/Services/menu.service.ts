@@ -2,6 +2,7 @@ import { usePage } from '@inertiajs/vue3';
 import type { NavigationMenuItem } from '@nuxt/ui';
 import { computed, ref, watch } from 'vue';
 import type { MenuEntry } from '@/modules/core/Types/menu.type';
+import type { SharedProps } from '@/modules/core/Types/shared.type';
 
 const toNavigationItem = (entry: MenuEntry): NavigationMenuItem => ({
     label: entry.label,
@@ -17,7 +18,7 @@ const toNavigationItem = (entry: MenuEntry): NavigationMenuItem => ({
 
 /** Gives the menu that the back sends with every page, and the groups that are open. */
 export const useMenu = () => {
-    const page = usePage<{ menu: MenuEntry[] }>();
+    const page = usePage<SharedProps>();
 
     const items = computed(() => page.props.menu.map(toNavigationItem));
 
