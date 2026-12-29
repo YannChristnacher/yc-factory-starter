@@ -53,6 +53,7 @@ Ne créer que les dossiers utiles. Le reste garde sa place habituelle :
 
 - `routes/web/<module>.php`, chargé automatiquement
 - `routes/breadcrumbs/<module>.php`, chargé automatiquement
+- `app/Menu/AppMenu.php`, la définition du menu de toute l'application
 - `database/migrations` et `database/factories`
 - `tests/Feature/Modules/<Module>` et `tests/Unit/Modules/<Module>`
 
@@ -71,6 +72,8 @@ Ne créer que les dossiers utiles. Le reste garde sa place habituelle :
 - Un controller qui affiche une page hérite de `PageController` (`Core`) et appelle `renderPage()` avec un `PageDto`. Ne jamais appeler `Inertia::render()`, `inertia()` ou `Route::inertia()` ailleurs : un test le vérifie. Exemple : `TaskController`.
 - Construire `PageDto` avec des arguments nommés : `title` est obligatoire, `subtitle` et `props` sont optionnels. La prop `page` est réservée au titre, au sous-titre et au fil d'Ariane.
 - Toute route qui affiche une page a un nom et un fil d'Ariane du même nom, défini avec `Breadcrumbs::for()`. `PageController` l'envoie seul : le controller n'a rien à faire. S'il manque, la page lève une erreur ; en production, l'erreur est journalisée et le fil est vide. Exemple : `routes/breadcrumbs/example.php`.
+- Définir le menu dans `app/Menu/AppMenu.php` uniquement, avec des `MenuItem` sur deux niveaux au plus. `MenuService` (`Core`) l'envoie à toutes les pages, avec l'item actif.
+- Le paramètre `visible` d'un `MenuItem` est évalué à chaque requête : `Gate::allows()` ou toute autre condition. Il masque l'item, mais ne protège pas la page : la route garde ses propres contrôles.
 - Ne jamais envoyer un modèle brut à une page : passer par une Resource.
 - Une règle métier non respectée lève une `ValidationException`, pour qu'Inertia transmette l'erreur au front.
 - Une policy refuse les visiteurs non connectés, sauf si son paramètre est `?User`. L'exemple l'utilise uniquement parce que le starter n'a pas encore de connexion.
@@ -105,6 +108,7 @@ resources/js/modules/<module>/
 - Découper un composant qui dépasse 100 lignes.
 - Extraire un élément d'interface utilisé au moins deux fois.
 - Utiliser Nuxt UI en priorité. Ses composants (`UButton`, `UCard`…) sont importés automatiquement.
+- Icônes : écrire le nom Lucide complet (`i-lucide-house`), dans le back comme dans le front. Le build n'embarque que les noms trouvés dans le code : ne pas les assembler ni les lire en base.
 - Ne jamais écrire une URL en dur : importer l'action générée par Wayfinder depuis `@/actions`. Exemple : `Services/task.service.ts`.
 
 ## Nommage

@@ -73,7 +73,7 @@ L'objectif est d'ajouter un menu latéral gauche. Le back définit les items et 
 | 3   | Icônes et textes français    | CA10, CA12               | [x]  |
 | 4   | Service front                | CA13, CA14               | [x]  |
 | 5   | Composants et layout         | CA9 à CA16               | [x]  |
-| 6   | Documentation                | aucun (périmètre)        | [ ]  |
+| 6   | Documentation                | aucun (périmètre)        | [x]  |
 
 ### Tâche 1 : item et préparation du menu
 
