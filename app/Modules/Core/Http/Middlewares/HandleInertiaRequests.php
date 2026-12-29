@@ -2,6 +2,7 @@
 
 namespace App\Modules\Core\Http\Middlewares;
 
+use App\Modules\Core\Services\MenuService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -41,6 +42,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'menu' => fn (): array => app(MenuService::class)->current(),
         ];
     }
 }
