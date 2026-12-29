@@ -61,7 +61,7 @@ L'objectif est d'activer ces deux entrées et d'ajouter une page où chaque util
 | 1   | Déconnexion                    | CA1, CA2, CA3, CA12         | [x]  |
 | 2   | Page de profil et informations | CA1, CA4 à CA8, CA12 à CA14 | [x]  |
 | 3   | Changement de mot de passe     | CA9 à CA14                  | [x]  |
-| 4   | Documentation                  | aucun (périmètre)           | [ ]  |
+| 4   | Documentation                  | aucun (périmètre)           | [x]  |
 
 ### Tâche 1 : déconnexion
 
@@ -100,5 +100,7 @@ L'objectif est d'activer ces deux entrées et d'ajouter une page où chaque util
 - Le profil révèle qu'une adresse est déjà utilisée (CA8). La règle « ne jamais révéler si un compte existe » vise les pages ouvertes aux visiteurs ; ici, sans message, l'utilisateur ne comprendrait pas le refus.
 - Le menu utilisateur est dans `core`, qui ne doit pas dépendre d'un module : il importe seulement les routes nommées générées par Wayfinder (`@/routes`), aucun code du module `auth`.
 - `email_verified_at` n'est pas modifié quand l'email change : l'application ne s'en sert pas. À revoir si la vérification de l'email est ajoutée.
+- Les champs du mot de passe sont vidés dans `onSuccess` et `onError`, pas dans `onFinish` : après un succès, Inertia prend les valeurs envoyées comme valeurs par défaut, et `reset()` les remettait. Défaut trouvé dans le navigateur, puis couvert par un test.
+- Après l'enregistrement, l'email reste affiché avec la casse saisie jusqu'au prochain chargement de la page ; il est bien enregistré en minuscules.
 
 ## Livraison

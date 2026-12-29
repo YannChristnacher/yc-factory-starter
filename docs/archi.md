@@ -84,7 +84,7 @@ Ne créer que les dossiers utiles. Le reste garde sa place habituelle :
 
 ### Connexion et accès
 
-- Le module `Auth` contient l'utilisateur, les rôles, la connexion et le mot de passe perdu.
+- Le module `Auth` contient l'utilisateur, les rôles, la connexion, la déconnexion, le mot de passe perdu et le profil.
 - Toute route est protégée sans rien déclarer : le middleware `RequireLogin` est ajouté au groupe `web`. Seules les URL sous `/auth/` sont ouvertes aux visiteurs. Un test liste les routes publiques : une nouvelle exception doit y être ajoutée.
 - Une page sous `/auth/` porte le middleware `guest`, qui renvoie un utilisateur connecté vers l'accueil. Exemple : `routes/web/auth.php`.
 - Ne jamais révéler si un compte existe : même message pour un email inconnu et un compte réel.
@@ -93,6 +93,8 @@ Ne créer que les dossiers utiles. Le reste garde sa place habituelle :
 ### Utilisateurs et rôles
 
 - Un utilisateur a un seul rôle, décrit par l'enum `UserRole` (`Auth`). Spatie autorise le cumul : créer un utilisateur et changer son rôle uniquement avec `UserService`, jamais avec `assignRole()` ou `syncRoles()`.
+- Changer un mot de passe uniquement avec `UserService::changePassword()` : il désactive aussi « Rester connecté » sur tous les appareils et le lien de mot de passe perdu en attente.
+- La page `/profile` porte toujours sur l'utilisateur connecté : ne jamais y accepter l'identifiant d'un autre compte.
 - Vérifier un rôle avec l'enum : `$user->hasRole(UserRole::Admin)`.
 - Ajouter un rôle : un cas dans `UserRole` et une migration qui le crée. Exemple : `create_default_roles`.
 - Ne pas ajouter de propriété, de colonne ou de relation `role`, `roles`, `permission` ou `permissions` au modèle `User` : le package les utilise.
@@ -137,7 +139,7 @@ resources/js/modules/<module>/
 - Extraire un élément d'interface utilisé au moins deux fois.
 - Utiliser Nuxt UI en priorité. Ses composants (`UButton`, `UCard`…) sont importés automatiquement.
 - Icônes : écrire le nom Lucide complet (`i-lucide-house`), dans le back comme dans le front. Le build n'embarque que les noms trouvés dans le code : ne pas les assembler ni les lire en base.
-- Ne jamais écrire une URL en dur : importer l'action générée par Wayfinder depuis `@/actions`. Exemple : `Services/task.service.ts`.
+- Ne jamais écrire une URL en dur : importer l'action générée par Wayfinder depuis `@/actions`. Exemple : `Services/task.service.ts`. `core` n'importe que les routes nommées, depuis `@/routes`. Exemple : `session.service.ts`.
 
 ## Nommage
 
