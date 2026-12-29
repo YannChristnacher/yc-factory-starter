@@ -27,7 +27,22 @@ export default defineConfig({
             },
         }),
         // Also registers the Tailwind plugin.
-        ui({ router: 'inertia' }),
+        ui({
+            router: 'inertia',
+            icon: {
+                clientBundle: {
+                    // Without it, the browser downloads each icon from the Iconify API.
+                    scan: {
+                        // The menu names its icons in PHP.
+                        globInclude: [
+                            'app/**/*.php',
+                            'resources/js/**/*.{vue,ts}',
+                        ],
+                        globExclude: ['**/*.test.ts'],
+                    },
+                },
+            },
+        }),
         wayfinder({
             formVariants: true,
         }),

@@ -12,6 +12,7 @@
         "types:check": "vue-tsc --noEmit"
     },
     "dependencies": {
+        "@iconify-json/lucide": "^1.2.170",
         "@inertiajs/vite": "^3.0.0",
         "@inertiajs/vue3": "^3.0.0",
         "@nuxt/ui": "^4.13.3",
