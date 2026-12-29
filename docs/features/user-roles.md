@@ -63,7 +63,7 @@ L'objectif est de disposer d'un utilisateur complet (prénom, nom, email, mot de
 
 | #   | Tâche                              | Critères              | Fait |
 | --- | ---------------------------------- | --------------------- | ---- |
-| 1   | Messages de validation en français | CA11                  | [ ]  |
+| 1   | Messages de validation en français | CA11                  | [x]  |
 | 2   | Modèle User et données partagées   | CA1 à CA4, CA15, CA16 | [ ]  |
 | 3   | Spatie et rôles                    | CA5                   | [ ]  |
 | 4   | Service utilisateur                | CA1, CA4, CA6 à CA9   | [ ]  |
