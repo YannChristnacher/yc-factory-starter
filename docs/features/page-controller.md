@@ -1,6 +1,6 @@
 # Page controller
 
-Statut : cadrage
+Statut : développement
 
 ## Contexte et objectif
 
@@ -39,13 +39,59 @@ L'objectif est de fournir un controller parent dont héritent les controllers qu
 
 ## Plan
 
-À compléter après validation du cadrage.
+| #   | Tâche                               | Critères                | Fait |
+| --- | ----------------------------------- | ----------------------- | ---- |
+| 1   | Controller parent                   | CA1, CA2, CA3, CA4, CA6 | [ ]  |
+| 2   | Composable front                    | CA5                     | [ ]  |
+| 3   | Migration de l'exemple `Tasks`      | CA8                     | [ ]  |
+| 4   | Migration de `Welcome` et garde-fou | CA7, CA8                | [ ]  |
+| 5   | Documentation                       | aucun (périmètre)       | [ ]  |
+
+### Tâche 1 : controller parent
+
+- Fichiers :
+    - `app/Modules/Core/Dtos/PageDto.php` : classe `final readonly` avec `component`, `title`, `subtitle` (`null` par défaut) et `props` (`[]` par défaut). Le constructeur lève une `InvalidArgumentException` si le titre est vide ou si `props` contient `page`. Une méthode `meta()` renvoie le contenu de la clé `page`.
+    - `app/Modules/Core/Http/Controllers/PageController.php` : classe abstraite avec une méthode protégée `renderPage(PageDto $page): Response`. La clé `page` est envoyée avec `Inertia::always()`, pour rester à jour lors d'un rechargement partiel.
+- Tests :
+    - `tests/Unit/Modules/Core/PageDtoTest.php` : titre vide ou fait d'espaces, clé `page` refusée, prop `title` acceptée, sous-titre `null` par défaut.
+    - `tests/Feature/Modules/Core/PageControllerTest.php`, avec un controller et une route déclarés dans le test : format complet, sous-titre absent, prop `title` conservée, rechargement partiel.
+    - L'oubli du titre est détecté par PHPStan (argument obligatoire) : vérification manuelle, sans test dédié.
+
+### Tâche 2 : composable front
+
+- Fichiers :
+    - `resources/js/modules/core/Types/page.type.ts` : type `PageMeta` (`title: string`, `subtitle: string | null`).
+    - `resources/js/modules/core/Services/page.service.ts` : `usePageMeta()`, qui renvoie `title` et `subtitle` calculés à partir de `usePage()`, sans état global.
+- Tests : `resources/js/modules/core/Services/page.service.test.ts` : lecture des valeurs, sous-titre `null`, mise à jour quand la page change.
+
+### Tâche 3 : migration de l'exemple `Tasks`
+
+- Fichiers :
+    - `app/Modules/_Example/Http/Controllers/TaskController.php` : hérite de `PageController`, titre « Tâches ».
+    - `resources/js/modules/_example/Pages/Index.vue` : `<Head>` et `h1` lisent le composable.
+- Tests : `tests/Feature/Modules/_Example/TaskTest.php` : ajout du titre attendu. Les tests existants restent inchangés et couvrent les droits et la 404 en production. Affichage vérifié à la main.
+
+### Tâche 4 : migration de `Welcome` et garde-fou
+
+- Fichiers :
+    - `app/Modules/Core/Http/Controllers/WelcomeController.php` : controller invocable, titre « Accueil ».
+    - `routes/web.php` : remplace `Route::inertia`, la route garde le nom `home`.
+    - `resources/js/modules/core/Pages/Welcome.vue` : `<Head>` lit le composable, le `h1` garde le nom de l'application.
+- Tests :
+    - `tests/Feature/Modules/Core/WelcomeTest.php` : composant et titre.
+    - `tests/Unit/Modules/Core/PageRenderingTest.php` : parcourt `app/` et `routes/`, et échoue en nommant le fichier si `Inertia::render(`, `inertia(` ou `Route::inertia(` apparaît hors de `PageController`. Il doit d'abord échouer sur `routes/web.php`.
+
+### Tâche 5 : documentation
+
+- Fichiers : `docs/archi.md` : règle « hériter de `PageController` », dossier `Dtos/`, construction de `PageDto` avec des arguments nommés, clé `page` réservée, usage de `usePageMeta()`.
+- Tests : aucun, documentation seule.
 
 ## Décisions et écarts
 
 - Clé `page` réservée plutôt que `title` à la racine : une page peut avoir sa propre prop `title`, et garde son `defineProps` pour les props libres.
 - Composable seul dans un premier temps, sans affichage par le layout (choix de l'utilisateur).
-- Une classe parente n'empêche pas d'appeler `Inertia::render()` directement : l'obligation repose sur un test d'architecture.
+- Une classe parente n'empêche pas d'appeler `Inertia::render()` directement : l'obligation repose sur un test d'architecture. Il cherche les appels de rendu dans le code plutôt que d'interdire la classe `Inertia`, car les controllers doivent pouvoir utiliser `Inertia::defer()` ou `Inertia::optional()` dans leurs props.
 - Branche créée depuis `main` local : le dépôt n'a pas de distant, la mise à jour n'a pas pu être vérifiée.
+- `renderPage()` reçoit un `PageDto` plutôt qu'une liste de paramètres (choix de l'utilisateur) : d'autres données obligatoires sont prévues. Un paramètre obligatoire ajouté au DTO fait échouer PHPStan sur chaque controller qui ne le fournit pas. Le DTO se construit avec des arguments nommés, pour que l'ajout ne décale pas les autres.
 
 ## Livraison
