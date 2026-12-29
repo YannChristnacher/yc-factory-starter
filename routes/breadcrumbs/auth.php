@@ -12,3 +12,7 @@ Breadcrumbs::for('auth.password.request', fn (Generator $trail) => $trail
 
 Breadcrumbs::for('auth.password.reset', fn (Generator $trail, string $token) => $trail
     ->push('Nouveau mot de passe', route('auth.password.reset', $token)));
+
+Breadcrumbs::for('auth.profile.edit', fn (Generator $trail) => $trail
+    ->parent('home')
+    ->push('Profil', route('auth.profile.edit')));
