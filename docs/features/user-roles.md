@@ -1,6 +1,6 @@
 # Utilisateurs et rôles
 
-Statut : cadrage
+Statut : développement
 
 ## Contexte et objectif
 
@@ -61,7 +61,63 @@ L'objectif est de disposer d'un utilisateur complet (prénom, nom, email, mot de
 
 ## Plan
 
-À établir après validation du cadrage.
+| #   | Tâche                              | Critères              | Fait |
+| --- | ---------------------------------- | --------------------- | ---- |
+| 1   | Messages de validation en français | CA11                  | [ ]  |
+| 2   | Modèle User et données partagées   | CA1 à CA4, CA15, CA16 | [ ]  |
+| 3   | Spatie et rôles                    | CA5                   | [ ]  |
+| 4   | Service utilisateur                | CA1, CA4, CA6 à CA9   | [ ]  |
+| 5   | Commande de création d'un admin    | CA10 à CA12           | [ ]  |
+| 6   | Comptes de développement           | CA13, CA14            | [ ]  |
+| 7   | Documentation                      | aucun (périmètre)     | [ ]  |
+
+### Tâche 1 : messages de validation en français
+
+- `lang/fr/validation.php` : traduction des messages de Laravel et noms des champs (`first_name` : « prénom »…).
+- `config/app.php`, `.env.example`, `phpunit.xml` : locale `fr` par défaut. Le `.env` local, non versionné, est aligné.
+- Tests, `tests/Feature/LocaleTest.php` : un champ requis, un email invalide et un mot de passe trop court donnent un message français avec le nom du champ traduit.
+
+### Tâche 2 : modèle User et données partagées
+
+- `database/migrations/0001_01_01_000000_create_users_table.php` : `first_name` et `last_name` à la place de `name`.
+- `app/Modules/Core/Models/User.php` : nouveaux champs, attribut `full_name`, email mis en minuscules à l'écriture.
+- `database/factories/UserFactory.php`, `database/seeders/DatabaseSeeder.php` : nouveaux champs.
+- `app/Modules/Core/Http/Resources/UserResource.php` : ne contient que `name`, le nom complet. Le front lit déjà cette clé : son code ne change pas.
+- `HandleInertiaRequests.php` : partager la resource, ou `null` pour un visiteur.
+- Tests, `tests/Feature/Modules/Core/UserTest.php` : mot de passe haché, nom complet, email en minuscules, doublon refusé par la base. `SharedUserTest.php` : `auth.user` vaut exactement `{ name }`, ou `null` pour un visiteur.
+- Après la tâche : `migrate:fresh` sur la base locale.
+
+### Tâche 3 : Spatie et rôles
+
+- `composer.json`, `composer.lock` : ajouter `spatie/laravel-permission` ^8.6.
+- `config/permission.php` et migration des tables : publiés par le package, sans modification.
+- `app/Modules/Core/Enums/UserRole.php` : `User` (`user`) et `Admin` (`admin`), avec leur libellé.
+- Migration `create_default_roles` : crée les deux rôles. Valeurs écrites en dur, car une migration ne doit pas changer si l'enum évolue.
+- `User.php` : trait `HasRoles`.
+- `UserFactory.php` : rôle `user` par défaut, état `admin()`.
+- Tests : `tests/Feature/Modules/Core/RoleTest.php` (les rôles en base sont exactement ceux de l'enum, rôles donnés par la factory) et `tests/Unit/Modules/Core/UserRoleTest.php` (libellés).
+
+### Tâche 4 : service utilisateur
+
+- `app/Modules/Core/Dtos/CreateUserDto.php` : prénom, nom, email, mot de passe, rôle (`user` par défaut).
+- `app/Modules/Core/Services/UserService.php` : `create()` refuse un email déjà pris par une `ValidationException`, puis crée l'utilisateur et son rôle dans une transaction ; `changeRole()` remplace le rôle.
+- Tests, `tests/Feature/Modules/Core/UserServiceTest.php` : rôle par défaut, rôle admin seul, remplacement, email en double avec une autre casse, aucun utilisateur restant si le rôle est introuvable.
+
+### Tâche 5 : commande de création d'un admin
+
+- `app/Modules/Core/Console/Commands/CreateAdminCommand.php` : `php artisan user:create-admin`. Demande prénom, nom, email, mot de passe masqué et confirmation avec Laravel Prompts, en appliquant `Password::defaults()` ; une saisie invalide est redemandée. Appelle `UserService`.
+- `bootstrap/app.php` : charger les commandes de `app/Modules/*/Console/Commands`, que Laravel ne trouve pas seul.
+- Tests, `tests/Feature/Modules/Core/CreateAdminCommandTest.php` : succès, chaque saisie invalide sans création, aucun argument ni option pour le mot de passe.
+- Le masquage à l'écran est vérifié à la main.
+
+### Tâche 6 : comptes de développement
+
+- `database/seeders/DatabaseSeeder.php` : `user@example.com` et `admin@example.com`, mot de passe `password`, créés par `UserService` s'ils n'existent pas. Rien en production.
+- Tests, `tests/Feature/DatabaseSeederTest.php` : deux comptes et leurs rôles, second lancement sans doublon, aucun compte en production.
+
+### Tâche 7 : documentation
+
+- `docs/archi.md` : rôles et `UserRole`, création et changement de rôle par `UserService` uniquement, emplacement des commandes d'un module, locale, comptes de test et `user:create-admin`. Pas de test.
 
 ## Décisions et écarts
 
@@ -70,5 +126,6 @@ L'objectif est de disposer d'un utilisateur complet (prénom, nom, email, mot de
 - Les identifiants sont en anglais (`user`, `admin`), les libellés en français.
 - Un seul rôle par utilisateur : Spatie autorise le cumul, la règle est donc portée par le service. Un appel direct à `assignRole()` la contournerait.
 - Les rôles sont créés par migration, et non par seeder comme dans la documentation de Spatie, pour être toujours présents en production et dans les tests.
+- La locale de l'application passe de `en` à `fr` : sans elle, les erreurs de la commande (CA11) seraient en anglais. La traduction servira aussi aux formulaires de connexion.
 
 ## Livraison
