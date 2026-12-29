@@ -73,7 +73,7 @@ Couleurs du logo :
 | 1   | Thème du logo, clair uniquement              | CA1, CA2, CA3  | [x]  |
 | 2   | En-tête dans le layout de l'application      | CA9 à CA12     | [x]  |
 | 3   | Layout d'authentification et choix du layout | CA4 à CA8      | [x]  |
-| 4   | Page de démonstration                        | CA6, CA7, CA13 | [ ]  |
+| 4   | Page de démonstration                        | CA6, CA7, CA13 | [x]  |
 | 5   | Documentation et vérification finale         | tous           | [ ]  |
 
 ### Tâche 1 : thème du logo, clair uniquement
