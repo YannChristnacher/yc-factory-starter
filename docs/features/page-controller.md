@@ -1,6 +1,6 @@
 # Page controller
 
-Statut : développement
+Statut : livré
 
 ## Contexte et objectif
 
@@ -95,3 +95,22 @@ L'objectif est de fournir un controller parent dont héritent les controllers qu
 - `renderPage()` reçoit un `PageDto` plutôt qu'une liste de paramètres (choix de l'utilisateur) : d'autres données obligatoires sont prévues. Un paramètre obligatoire ajouté au DTO fait échouer PHPStan sur chaque controller qui ne le fournit pas. Le DTO se construit avec des arguments nommés, pour que l'ajout ne décale pas les autres.
 
 ## Livraison
+
+Vérifications : Pint, PHPStan, Pest (37 tests), `vp check`, `vue-tsc`, Vitest (6 tests) et build passent.
+
+| Critère | Preuve                                                                                                                       |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| CA1     | `PageControllerTest` : titre, sous-titre et props libres                                                                     |
+| CA2     | `PageDtoTest` et `PageControllerTest` : sous-titre `null`                                                                    |
+| CA3     | `PageDtoTest` : titre vide ou fait d'espaces. Titre oublié : vérifié à la main, PHPStan signale « Missing parameter $title » |
+| CA4     | `PageDtoTest` : clé `page` refusée, prop `title` acceptée                                                                    |
+| CA5     | `page.service.test.ts`, avec `usePage` simulé ; types vérifiés par `vue-tsc`                                                 |
+| CA6     | `PageControllerTest` : rechargement partiel                                                                                  |
+| CA7     | `PageRenderingTest`, vu en échec sur `routes/web.php` avant la migration                                                     |
+| CA8     | `WelcomeTest`, `TaskTest` (tests existants inchangés) et rendu des deux pages dans Chromium : onglet et `h1` corrects        |
+
+Limites connues :
+
+- Le garde-fou cherche du texte : un alias de classe ou un nom de méthode dynamique lui échappe.
+- La navigation d'une page à l'autre n'est pas testée dans un navigateur : aucun lien ne relie encore les deux pages.
+- Aucune page n'affiche encore de sous-titre.
