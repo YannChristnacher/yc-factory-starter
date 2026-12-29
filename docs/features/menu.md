@@ -1,6 +1,6 @@
 # Menu
 
-Statut : cadrage
+Statut : développement
 
 ## Contexte et objectif
 
@@ -17,9 +17,9 @@ L'objectif est d'ajouter un menu latéral gauche. Le back définit les items et 
 - Un flag booléen évalué à chaque requête, lié le plus souvent à un droit, mais pas seulement.
 - L'item actif, calculé dans le back.
 - Un menu sur toute la hauteur, présent sur toutes les pages :
-  - en-tête : logo (`public/imgs/logo.svg`) et nom de l'application ;
-  - centre : les items ;
-  - pied : bouton de l'utilisateur, avec « Profil » et « Déconnexion ».
+    - en-tête : logo (`public/imgs/logo.svg`) et nom de l'application ;
+    - centre : les items ;
+    - pied : bouton de l'utilisateur, avec « Profil » et « Déconnexion ».
 - Un mode réduit aux icônes sur ordinateur, mémorisé, et un panneau coulissant sur mobile.
 - Les items des deux pages existantes : « Accueil » et « Tâches ».
 - Un jeu d'icônes installé dans le projet.
@@ -66,7 +66,54 @@ L'objectif est d'ajouter un menu latéral gauche. Le back définit les items et 
 
 ## Plan
 
-À définir après validation du périmètre.
+| #   | Tâche                        | Critères                 | Fait |
+| --- | ---------------------------- | ------------------------ | ---- |
+| 1   | Item et préparation du menu  | CA1, CA2, CA4, CA6 à CA8 | [ ]  |
+| 2   | Définition de l'app et envoi | CA1, CA3, CA5, CA6, CA16 | [ ]  |
+| 3   | Icônes et textes français    | CA10, CA12               | [ ]  |
+| 4   | Service front                | CA13, CA14               | [ ]  |
+| 5   | Composants et layout         | CA9 à CA16               | [ ]  |
+| 6   | Documentation                | aucun (périmètre)        | [ ]  |
+
+### Tâche 1 : item et préparation du menu
+
+- `app/Modules/Core/Dtos/MenuItem.php` : item immuable (`title`, `icon`, `route`, `visible`, `children`). Son constructeur refuse un titre vide, un item sans route ni enfant et plus de deux niveaux.
+- `app/Modules/Core/Contracts/MenuDefinition.php` : interface avec `items()`, la liste des `MenuItem`.
+- `app/Modules/Core/Services/MenuService.php` : `current()` vérifie les icônes du premier niveau, retire les items masqués et les parents vides, crée les liens relatifs, marque l'item actif et gère les routes introuvables. Renvoie une liste `{ label, icon, to, active, children }`.
+- Tests : `tests/Unit/Modules/Core/MenuItemTest.php` (items invalides) et `tests/Feature/Modules/Core/MenuServiceTest.php` (ordre, masquage, parent vide, item et parent actifs, icône manquante, route introuvable selon l'environnement), avec une définition de test.
+
+### Tâche 2 : définition de l'app et envoi
+
+- `app/Menu/AppMenu.php` : le fichier de définition, avec « Accueil » et « Tâches » (`visible: ! app()->isProduction()`).
+- `app/Providers/AppServiceProvider.php` : associer `MenuDefinition` à `AppMenu`.
+- `HandleInertiaRequests.php` : partager la prop `menu`.
+- Tests, `tests/Feature/Modules/Core/MenuTest.php` : menu reçu par les deux pages, droits différents entre deux utilisateurs, « Tâches » absent en production.
+
+### Tâche 3 : icônes et textes français
+
+- `package.json`, `package-lock.json` : ajouter `@iconify-json/lucide`, depuis le conteneur node.
+- `vite.config.ts` : embarquer les icônes trouvées dans les `.vue`, les `.ts` et `app/**/*.php`.
+- `AppLayout.vue` : locale française de Nuxt UI, pour les libellés des boutons du menu.
+- Test, `resources/js/modules/core/Services/icons.test.ts` : chaque icône Lucide citée dans `app/` existe dans le jeu installé.
+- Le reste est de la configuration, sans test dédié. Vérification : le build contient les icônes, et le navigateur n'appelle pas le service Iconify.
+
+### Tâche 4 : service front
+
+- `core/Types/menu.type.ts` : type `MenuEntry`, miroir de `MenuService`, et props des composants.
+- `core/Services/menu.service.ts` : `useMenu()` donne les items au format Nuxt UI et les groupes ouverts. Le groupe de la page affichée s'ouvre à chaque navigation, sans refermer les autres.
+- Tests, `menu.service.test.ts` : conversion, groupe ouvert au chargement puis après navigation, groupe fermé par l'utilisateur.
+
+### Tâche 5 : composants et layout
+
+- `core/Components/AppSidebar/AppSidebar.vue` et `appSidebar.ts` : en-tête, items et bouton de réduction, avec `UDashboardSidebar` et `UNavigationMenu`.
+- `core/Components/UserMenu/UserMenu.vue` et `userMenu.ts` : bouton du pied, « Profil » et « Déconnexion » désactivés.
+- `core/Layouts/AppLayout.vue` : menu à gauche, bouton d'ouverture sur mobile, contenu dans une zone qui défile et que connaît Inertia (`scroll-region`).
+- `public/imgs/logo.svg` : ajouté au dépôt.
+- Pas de test dédié (affichage). Vérification dans Chromium sur ordinateur et mobile, thèmes clair et sombre. Un groupe temporaire, non commité, sert à vérifier les sous-éléments.
+
+### Tâche 6 : documentation
+
+- `docs/archi.md` : emplacement de la définition, rôle du flag, item actif, icônes. Pas de test.
 
 ## Décisions et écarts
 
@@ -74,5 +121,8 @@ L'objectif est d'ajouter un menu latéral gauche. Le back définit les items et 
 - Menu sur toutes les pages en attendant les layouts, prévus plus tard (choix de l'utilisateur).
 - Item actif calculé dans le back : Nuxt UI compare le début de l'URL, donc « Accueil » (`/`) serait toujours actif.
 - Deux niveaux au maximum : le mode réduit de Nuxt UI n'affiche qu'un niveau de sous-éléments.
+- État réduit mémorisé dans le `localStorage`, pas dans un cookie : hors de Nuxt, les cookies de Nuxt UI ne sont qu'un substitut qui n'enregistre rien.
+- Définition dans `app/Menu`, hors de `Core` : elle peut citer tous les modules, alors que `Core` ne doit dépendre d'aucun. L'interface `MenuDefinition` répond à ce besoin et permet de tester avec un autre menu.
+- Un item invalide (CA7) lève une erreur même en production et même s'il est masqué : tout test affichant une page le détecte avant.
 
 ## Livraison
