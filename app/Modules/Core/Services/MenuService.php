@@ -83,7 +83,7 @@ class MenuService
 
     private function isCurrent(MenuItem $item): bool
     {
-        return $item->route !== null && request()->routeIs($item->route);
+        return request()->routeIs(...array_filter([$item->route, $item->activeOn]));
     }
 
     /**

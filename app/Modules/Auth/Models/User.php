@@ -3,6 +3,7 @@
 namespace App\Modules\Auth\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Modules\Auth\Enums\UserRole;
 use App\Modules\Auth\Notifications\ResetPasswordNotification;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -45,6 +46,16 @@ class User extends Authenticatable
     protected function fullName(): Attribute
     {
         return Attribute::get(fn (): string => "{$this->first_name} {$this->last_name}");
+    }
+
+    /**
+     * Not an attribute named "role": the package uses it.
+     */
+    public function currentRole(): ?UserRole
+    {
+        $name = $this->getRoleNames()->first();
+
+        return is_string($name) ? UserRole::tryFrom($name) : null;
     }
 
     /**

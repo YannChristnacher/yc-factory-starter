@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Administration\Http\Middlewares\RequireAdmin;
 use App\Modules\Auth\Http\Middlewares\RequireLogin;
 use App\Modules\Auth\Http\Middlewares\ShareUser;
 use App\Modules\Core\Http\Middlewares\HandleInertiaRequests;
@@ -11,6 +12,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -32,6 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->authenticateSessions();
         // Laravel runs the login check early. Inertia must run before it, to adapt its redirection.
         $middleware->prependToPriorityList(AuthenticatesRequests::class, HandleInertiaRequests::class);
+        $middleware->prependToPriorityList(SubstituteBindings::class, RequireAdmin::class);
         $middleware->redirectTo(
             guests: fn (): string => route('auth.login'),
             users: fn (): string => route('home'),

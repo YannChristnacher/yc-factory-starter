@@ -17,4 +17,23 @@ enum UserRole: string
             self::Admin => 'Administrateur',
         };
     }
+
+    /**
+     * A Nuxt UI color name.
+     */
+    public function color(): string
+    {
+        return match ($this) {
+            self::User => 'neutral',
+            self::Admin => 'primary',
+        };
+    }
+
+    /**
+     * @return list<array{value: string, label: string}>
+     */
+    public static function options(): array
+    {
+        return array_map(fn (self $role): array => ['value' => $role->value, 'label' => $role->label()], self::cases());
+    }
 }

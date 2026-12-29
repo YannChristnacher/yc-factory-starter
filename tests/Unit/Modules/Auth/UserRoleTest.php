@@ -2,9 +2,10 @@
 
 use App\Modules\Auth\Enums\UserRole;
 
-test('has a French label', function (UserRole $role, string $label) {
-    expect($role->label())->toBe($label);
+test('has a French label and a color', function (UserRole $role, string $label, string $color) {
+    expect($role->label())->toBe($label)
+        ->and($role->color())->toBe($color);
 })->with([
-    'user' => [UserRole::User, 'Utilisateur'],
-    'admin' => [UserRole::Admin, 'Administrateur'],
+    'user' => [UserRole::User, 'Utilisateur', 'neutral'],
+    'admin' => [UserRole::Admin, 'Administrateur', 'primary'],
 ]);

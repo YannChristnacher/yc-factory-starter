@@ -2,8 +2,10 @@
 
 namespace App\Menu;
 
+use App\Modules\Auth\Models\User;
 use App\Modules\Core\Contracts\MenuDefinition;
 use App\Modules\Core\Dtos\MenuItem;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * The menu of the application: the only file to change to add, move or hide an item.
@@ -26,6 +28,20 @@ class AppMenu implements MenuDefinition
                 route: 'example.tasks.index',
                 // The page itself is not available in production.
                 visible: ! app()->isProduction(),
+            ),
+            // Hidden with its last visible child.
+            new MenuItem(
+                title: 'Administration',
+                icon: 'i-lucide-shield',
+                children: [
+                    new MenuItem(
+                        title: 'Utilisateurs',
+                        icon: 'i-lucide-users',
+                        route: 'administration.users.index',
+                        visible: Gate::allows('viewAny', User::class),
+                        activeOn: 'administration.users.*',
+                    ),
+                ],
             ),
         ];
     }

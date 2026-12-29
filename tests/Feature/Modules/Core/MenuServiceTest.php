@@ -122,3 +122,14 @@ test('reports a missing route and removes the item in production', function () {
 
     Exceptions::assertReported(RouteNotFoundException::class);
 });
+
+test('keeps an item active on the other pages that belong to it', function () {
+    Route::get('/test-list', fn () => app(MenuService::class)->current())->name('test.list.index');
+    Route::get('/test-list/create', fn () => app(MenuService::class)->current())->name('test.list.create');
+    Route::getRoutes()->refreshNameLookups();
+    defineMenu(new MenuItem(title: 'List', icon: 'i-lucide-star', route: 'test.list.index', activeOn: 'test.list.*'));
+
+    expect($this->get('/test-list')->json('*.active'))->toBe([true])
+        ->and($this->get('/test-list/create')->json('*.active'))->toBe([true])
+        ->and($this->get('/test-first')->json('*.active'))->toBe([false]);
+});

@@ -13,6 +13,7 @@ final readonly class MenuItem
      * @param  string|null  $icon  Full Lucide name (i-lucide-house), required on the first level.
      * @param  string|null  $route  Route name, without required parameters.
      * @param  list<MenuItem>  $children
+     * @param  string|null  $activeOn  Pattern of route names (tasks.*), when other pages also belong to the item.
      *
      * @throws InvalidArgumentException
      */
@@ -22,6 +23,7 @@ final readonly class MenuItem
         public ?string $route = null,
         public bool $visible = true,
         public array $children = [],
+        public ?string $activeOn = null,
     ) {
         if (trim($title) === '') {
             throw new InvalidArgumentException('The title of a menu item cannot be blank.');
