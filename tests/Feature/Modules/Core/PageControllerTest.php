@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Auth\Models\User;
 use App\Modules\Core\Dtos\PageDto;
 use App\Modules\Core\Http\Controllers\PageController;
 use Diglactic\Breadcrumbs\Breadcrumbs;
@@ -33,6 +34,8 @@ function routeRendering(PageDto $page, bool $withBreadcrumbs = true): void
             ->push('Page'));
     }
 }
+
+beforeEach(fn () => $this->actingAs(User::factory()->create()));
 
 test('sends the title, the subtitle, the breadcrumbs and the free props', function () {
     routeRendering(new PageDto(

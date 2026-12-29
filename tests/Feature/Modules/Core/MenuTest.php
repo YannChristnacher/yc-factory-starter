@@ -6,6 +6,8 @@ use App\Modules\Core\Dtos\MenuItem;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Testing\AssertableInertia;
 
+beforeEach(fn () => $this->actingAs(User::factory()->create()));
+
 test('sends the menu with every page', function (string $route, array $active) {
     $this->get(route($route))
         ->assertOk()

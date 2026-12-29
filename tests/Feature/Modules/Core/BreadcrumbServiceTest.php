@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\_Example\Models\Task;
+use App\Modules\Auth\Models\User;
 use App\Modules\Core\Services\BreadcrumbService;
 use Diglactic\Breadcrumbs\Breadcrumbs;
 use Diglactic\Breadcrumbs\Exceptions\InvalidBreadcrumbException;
@@ -22,6 +23,8 @@ function routeWithBreadcrumbs(string $uri, ?string $name = null): void
         Route::getRoutes()->refreshNameLookups();
     }
 }
+
+beforeEach(fn () => $this->actingAs(User::factory()->create()));
 
 test('lists the parents with a link, then the current page without one', function () {
     routeWithBreadcrumbs('/test-page', 'test.page');

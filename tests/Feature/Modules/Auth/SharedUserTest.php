@@ -12,7 +12,7 @@ test('sends only the full name of the user to the front', function () {
 });
 
 test('sends no user to the front for a guest', function () {
-    $this->get(route('home'))
+    $this->get(route('auth.login'))
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page->where('auth.user', null));
 });

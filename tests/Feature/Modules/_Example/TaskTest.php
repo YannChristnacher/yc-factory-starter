@@ -5,6 +5,8 @@ use App\Modules\_Example\Models\Task;
 use App\Modules\Auth\Models\User;
 use Inertia\Testing\AssertableInertia;
 
+beforeEach(fn () => $this->actingAs(User::factory()->create()));
+
 test('lists tasks with their status and permissions', function () {
     $task = Task::factory()->create();
 
@@ -43,10 +45,6 @@ test('lists only public tasks and those of the user', function () {
     $public = Task::factory()->create();
     $own = Task::factory()->for($user)->create();
     Task::factory()->for(User::factory())->create();
-
-    $this->get(route('example.tasks.index'))
-        ->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('tasks', 1)->where('tasks.0.id', $public->id));
 
     $this->actingAs($user)->get(route('example.tasks.index'))
         ->assertInertia(fn (AssertableInertia $page) => $page

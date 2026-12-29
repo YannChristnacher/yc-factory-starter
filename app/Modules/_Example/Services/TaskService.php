@@ -13,12 +13,12 @@ class TaskService
     /**
      * @return Collection<int, Task>
      */
-    public function listFor(?User $user): Collection
+    public function listFor(User $user): Collection
     {
         return Task::query()
             ->where(fn ($query) => $query
                 ->whereNull('user_id')
-                ->when($user, fn ($query) => $query->orWhere('user_id', $user?->id)))
+                ->orWhere('user_id', $user->id))
             ->latest('id')
             ->get();
     }
@@ -31,7 +31,7 @@ class TaskService
         return $tasks->where('status', '!==', TaskStatus::Done)->count();
     }
 
-    public function create(string $title, ?User $user): Task
+    public function create(string $title, User $user): Task
     {
         $task = new Task(['title' => $title, 'status' => TaskStatus::Todo]);
         $task->user()->associate($user);

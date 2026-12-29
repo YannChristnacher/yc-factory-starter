@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppAlert from '@/modules/core/Components/AppAlert/AppAlert.vue';
 import AppHeader from '@/modules/core/Components/AppHeader/AppHeader.vue';
 import AppSidebar from '@/modules/core/Components/AppSidebar/AppSidebar.vue';
 </script>
@@ -17,6 +18,7 @@ import AppSidebar from '@/modules/core/Components/AppSidebar/AppSidebar.vue';
             <main class="flex-1 overflow-y-auto" scroll-region>
                 <UContainer class="py-8">
                     <AppHeader />
+                    <AppAlert />
                     <slot />
                 </UContainer>
             </main>

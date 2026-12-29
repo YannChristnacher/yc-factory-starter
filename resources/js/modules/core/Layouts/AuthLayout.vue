@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppAlert from '@/modules/core/Components/AppAlert/AppAlert.vue';
 import { usePageMeta } from '@/modules/core/Services/page.service';
 
 const { title, subtitle } = usePageMeta();
@@ -19,6 +20,7 @@ const { title, subtitle } = usePageMeta();
                     {{ subtitle }}
                 </p>
             </div>
+            <AppAlert />
             <slot />
         </UCard>
     </main>

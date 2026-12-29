@@ -1,11 +1,14 @@
 <?php
 
+use App\Modules\Auth\Models\User;
 use App\Modules\Core\Contracts\MenuDefinition;
 use App\Modules\Core\Dtos\MenuItem;
 use App\Modules\Core\Services\MenuService;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Route;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
+
+beforeEach(fn () => $this->actingAs(User::factory()->create()));
 
 beforeEach(function () {
     foreach (['first', 'second'] as $name) {
