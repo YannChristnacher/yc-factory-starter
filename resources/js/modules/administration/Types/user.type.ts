@@ -39,7 +39,22 @@ export interface UserCreateProps {
     defaultRole: string;
 }
 
+/** Mirrors App\Modules\Administration\Http\Resources\UserFormResource. */
+export interface EditedUser extends Omit<
+    UserFormData,
+    'password' | 'password_confirmation'
+> {
+    id: number;
+}
+
+export interface UserEditProps {
+    user: EditedUser;
+    roles: RoleOption[];
+}
+
 export interface UserFormProps {
     roles: RoleOption[];
-    initial: Omit<UserFormData, 'password' | 'password_confirmation'>;
+    /** Missing for a new user. */
+    user?: EditedUser;
+    defaultRole?: string;
 }

@@ -1,4 +1,7 @@
-import { newUserUrl } from '@/modules/administration/Services/user.service';
+import {
+    editUserUrl,
+    newUserUrl,
+} from '@/modules/administration/Services/user.service';
 import {
     formatDate,
     formatDateTime,
@@ -11,6 +14,7 @@ const columns: DataTableColumn[] = [
     { key: 'role', label: 'Rôle' },
     { key: 'last_login_at', label: 'Dernière connexion' },
     { key: 'created_at', label: 'Créé le' },
+    { key: 'actions', label: 'Actions' },
 ];
 
 export const useUserTable = () => {
@@ -19,5 +23,11 @@ export const useUserTable = () => {
 
     const createdAt = (date: string | null) => (date ? formatDate(date) : '');
 
-    return { columns, lastLogin, createdAt, createUrl: newUserUrl() };
+    return {
+        columns,
+        lastLogin,
+        createdAt,
+        createUrl: newUserUrl(),
+        editUserUrl,
+    };
 };

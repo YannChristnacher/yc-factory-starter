@@ -38,7 +38,11 @@ const { form, onSubmit, cancelUrl } = useUserForm(props);
             <UFormField label="Rôle" :error="form.errors.role">
                 <USelect v-model="form.role" :items="roles" class="w-full" />
             </UFormField>
-            <UFormField label="Mot de passe" :error="form.errors.password">
+            <UFormField
+                :label="user ? 'Nouveau mot de passe' : 'Mot de passe'"
+                :help="user && 'Laisser vide pour ne pas le changer.'"
+                :error="form.errors.password"
+            >
                 <UInput
                     v-model="form.password"
                     type="password"

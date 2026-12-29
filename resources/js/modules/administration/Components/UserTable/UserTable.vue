@@ -5,7 +5,8 @@ import DataTable from '@/modules/core/Components/DataTable/DataTable.vue';
 
 defineProps<UserTableProps>();
 
-const { columns, lastLogin, createdAt, createUrl } = useUserTable();
+const { columns, lastLogin, createdAt, createUrl, editUserUrl } =
+    useUserTable();
 </script>
 
 <template>
@@ -34,6 +35,17 @@ const { columns, lastLogin, createdAt, createUrl } = useUserTable();
         </template>
         <template #created_at="{ row }">
             {{ createdAt(row.created_at) }}
+        </template>
+        <template #actions="{ row }">
+            <UButton
+                v-if="row.can.update"
+                :to="editUserUrl(row)"
+                icon="i-lucide-pencil"
+                color="neutral"
+                variant="ghost"
+                size="sm"
+                :aria-label="`Modifier ${row.name}`"
+            />
         </template>
     </DataTable>
 </template>

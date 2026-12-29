@@ -6,13 +6,5 @@ defineProps<UserCreateProps>();
 </script>
 
 <template>
-    <UserForm
-        :roles="roles"
-        :initial="{
-            first_name: '',
-            last_name: '',
-            email: '',
-            role: defaultRole,
-        }"
-    />
+    <UserForm :roles="roles" :default-role="defaultRole" />
 </template>

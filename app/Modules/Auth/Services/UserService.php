@@ -4,6 +4,7 @@ namespace App\Modules\Auth\Services;
 
 use App\Modules\Auth\Dtos\CreateUserDto;
 use App\Modules\Auth\Dtos\UpdateProfileDto;
+use App\Modules\Auth\Dtos\UpdateUserDto;
 use App\Modules\Auth\Enums\UserRole;
 use App\Modules\Auth\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -37,6 +38,23 @@ class UserService
         } catch (UniqueConstraintViolationException) {
             $this->failForUsedEmail();
         }
+    }
+
+    /**
+     * Changes everything or nothing.
+     *
+     * @throws ValidationException
+     */
+    public function update(User $user, UpdateUserDto $data): void
+    {
+        DB::transaction(function () use ($user, $data): void {
+            $this->updateProfile($user, $data->profile);
+            $this->changeRole($user, $data->role);
+
+            if ($data->password !== null) {
+                $this->changePassword($user, $data->password);
+            }
+        });
     }
 
     /**

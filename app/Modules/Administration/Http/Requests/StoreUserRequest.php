@@ -3,14 +3,11 @@
 namespace App\Modules\Administration\Http\Requests;
 
 use App\Modules\Auth\Dtos\CreateUserDto;
-use App\Modules\Auth\Enums\UserRole;
 use App\Modules\Auth\Models\User;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
-class StoreUserRequest extends FormRequest
+class StoreUserRequest extends UserRequest
 {
     public function authorize(): bool
     {
@@ -18,17 +15,12 @@ class StoreUserRequest extends FormRequest
     }
 
     /**
-     * UserService checks that the email is unique.
-     *
      * @return array<string, list<mixed>>
      */
     public function rules(): array
     {
         return [
-            'first_name' => ['required', 'string', 'max:255'],
-            'last_name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255'],
-            'role' => ['required', Rule::enum(UserRole::class)],
+            ...$this->accountRules(),
             'password' => ['required', 'string', 'confirmed', Password::defaults()],
         ];
     }
@@ -40,7 +32,7 @@ class StoreUserRequest extends FormRequest
             lastName: $this->string('last_name')->value(),
             email: $this->string('email')->value(),
             password: $this->string('password')->value(),
-            role: UserRole::from($this->string('role')->value()),
+            role: $this->role(),
         );
     }
 }

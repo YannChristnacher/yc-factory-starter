@@ -1,6 +1,7 @@
 import { useForm } from '@inertiajs/vue3';
 import {
     createUser,
+    updateUser,
     userListUrl,
 } from '@/modules/administration/Services/user.service';
 import type {
@@ -8,14 +9,18 @@ import type {
     UserFormProps,
 } from '@/modules/administration/Types/user.type';
 
-export const useUserForm = ({ initial }: UserFormProps) => {
+export const useUserForm = ({ user, defaultRole }: UserFormProps) => {
     const form = useForm<UserFormData>({
-        ...initial,
+        first_name: user?.first_name ?? '',
+        last_name: user?.last_name ?? '',
+        email: user?.email ?? '',
+        role: user?.role ?? defaultRole ?? '',
         password: '',
         password_confirmation: '',
     });
 
-    const onSubmit = () => createUser(form);
+    const onSubmit = () =>
+        user ? updateUser(form, user.id) : createUser(form);
 
     return { form, onSubmit, cancelUrl: userListUrl() };
 };
