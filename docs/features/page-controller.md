@@ -44,7 +44,7 @@ L'objectif est de fournir un controller parent dont héritent les controllers qu
 | 1   | Controller parent                   | CA1, CA2, CA3, CA4, CA6 | [x]  |
 | 2   | Composable front                    | CA5                     | [x]  |
 | 3   | Migration de l'exemple `Tasks`      | CA8                     | [x]  |
-| 4   | Migration de `Welcome` et garde-fou | CA7, CA8                | [ ]  |
+| 4   | Migration de `Welcome` et garde-fou | CA7, CA8                | [x]  |
 | 5   | Documentation                       | aucun (périmètre)       | [ ]  |
 
 ### Tâche 1 : controller parent
