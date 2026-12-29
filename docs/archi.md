@@ -4,7 +4,7 @@ Ce guide fixe les règles de développement du projet. Chaque règle est illustr
 
 - Back : `app/Modules/_Example`
 - Front : `resources/js/modules/_example`
-- Page : <http://localhost:8000/example/tasks> (répond 404 en production)
+- Page : <http://localhost:8000/example/tasks> (connexion requise, répond 404 en production)
 
 ## Stack
 
@@ -29,7 +29,7 @@ Ce guide fixe les règles de développement du projet. Chaque règle est illustr
 - Code et commentaires en anglais ; documentation et textes affichés en français.
 - La locale est `fr`. Ajouter le nom français de chaque nouveau champ validé dans `attributes` de `lang/fr/validation.php`.
 - Ranger le code par module métier, avec le même découpage côté back et côté front.
-- `Core` contient ce qui est commun à toute l'application (utilisateur, layout, middleware Inertia). Un module peut dépendre de `Core`, jamais l'inverse.
+- `Core` contient ce qui est commun à toute l'application (layouts, menu, middleware Inertia). Un module peut dépendre de `Core`, jamais l'inverse : un test le vérifie côté back.
 - Un module utilise un autre module à travers ses services, sans modifier directement ses modèles.
 - Commenter le pourquoi, pas ce que le code dit déjà. PHPDoc uniquement pour les types que PHP n'exprime pas.
 - Extraire la logique dupliquée : dans une méthode privée si elle reste dans la classe, dans un service si elle est partagée.
@@ -79,17 +79,25 @@ Ne créer que les dossiers utiles. Le reste garde sa place habituelle :
 - Le paramètre `visible` d'un `MenuItem` est évalué à chaque requête : `Gate::allows()` ou toute autre condition. Il masque l'item, mais ne protège pas la page : la route garde ses propres contrôles.
 - Ne jamais envoyer un modèle brut à une page : passer par une Resource.
 - Une règle métier non respectée lève une `ValidationException`, pour qu'Inertia transmette l'erreur au front.
-- Une policy refuse les visiteurs non connectés, sauf si son paramètre est `?User`. L'exemple l'utilise uniquement parce que le starter n'a pas encore de connexion.
+- Une policy refuse les visiteurs non connectés, sauf si son paramètre est `?User`.
 - Déclarer `#[UseFactory]` sur chaque modèle : Laravel ne trouve pas seul la factory d'un modèle rangé dans un module.
+
+### Connexion et accès
+
+- Le module `Auth` contient l'utilisateur, les rôles, la connexion et le mot de passe perdu.
+- Toute route est protégée sans rien déclarer : le middleware `RequireLogin` est ajouté au groupe `web`. Seules les URL sous `/auth/` sont ouvertes aux visiteurs. Un test liste les routes publiques : une nouvelle exception doit y être ajoutée.
+- Une page sous `/auth/` porte le middleware `guest`, qui renvoie un utilisateur connecté vers l'accueil. Exemple : `routes/web/auth.php`.
+- Ne jamais révéler si un compte existe : même message pour un email inconnu et un compte réel.
+- Après une action, afficher un message avec `AlertService` (`Core`) : il survit à la redirection et les deux layouts l'affichent.
 
 ### Utilisateurs et rôles
 
-- Un utilisateur a un seul rôle, décrit par l'enum `UserRole` (`Core`). Spatie autorise le cumul : créer un utilisateur et changer son rôle uniquement avec `UserService`, jamais avec `assignRole()` ou `syncRoles()`.
+- Un utilisateur a un seul rôle, décrit par l'enum `UserRole` (`Auth`). Spatie autorise le cumul : créer un utilisateur et changer son rôle uniquement avec `UserService`, jamais avec `assignRole()` ou `syncRoles()`.
 - Vérifier un rôle avec l'enum : `$user->hasRole(UserRole::Admin)`.
 - Ajouter un rôle : un cas dans `UserRole` et une migration qui le crée. Exemple : `create_default_roles`.
 - Ne pas ajouter de propriété, de colonne ou de relation `role`, `roles`, `permission` ou `permissions` au modèle `User` : le package les utilise.
 - Le front ne reçoit de l'utilisateur connecté que les champs de `UserResource`.
-- Comptes de développement, créés par `php artisan db:seed` sauf en production : `user@example.com` et `admin@example.com`, mot de passe `password`.
+- Comptes de développement, créés par `php artisan db:seed` sauf en production : `user@example.com`, `admin@example.com`, et `user1@example.com` à `user10@example.com`, mot de passe `password`.
 
 ## Front
 
@@ -115,7 +123,7 @@ resources/js/modules/<module>/
 
 ### Style et layouts
 
-- Le layout est choisi selon l'URL, dans `app.ts` : `AuthLayout` (card centrée, sans menu) si un segment du chemin est `auth` (`/auth/login`), `AppLayout` (menu et en-tête) sinon. Une page n'a rien à déclarer. Exemple : <http://localhost:8000/auth/example>.
+- Le layout est choisi selon l'URL, dans `app.ts` : `AuthLayout` (card centrée, sans menu) si un segment du chemin est `auth` (`/auth/login`), `AppLayout` (menu et en-tête) sinon. Une page n'a rien à déclarer. Exemple : <http://localhost:8000/auth/login>.
 - `RootLayout` contient ce qui est commun aux deux layouts.
 - Les couleurs viennent du logo et sont définies dans `resources/css/app.css` (palette `brand`). Utiliser les couleurs de Nuxt UI (`primary`, `text-muted`, `bg-elevated`…), jamais une valeur en dur.
 - Le bleu pâle du logo est réservé aux fonds : il est trop clair pour du texte.
@@ -145,7 +153,7 @@ Pas de préfixe `I` sur les interfaces. Le préfixe `_` est réservé au module 
 
 ## Tests
 
-- Back : tester chaque route (succès, validation, droits) et chaque règle métier.
+- Back : tester chaque route (succès, validation, droits) et chaque règle métier. Se connecter avec `$this->actingAs(User::factory()->create())` pour ouvrir une page.
 - Front : tester les services. Placer le test à côté du fichier : `task.service.test.ts`.
 - E2E : à ajouter avec Playwright au premier parcours sensible (connexion, paiement…). Pas encore installé.
 
