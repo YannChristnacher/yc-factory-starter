@@ -1,6 +1,6 @@
 # Gestion des utilisateurs
 
-Statut : développement
+Statut : livré
 
 ## Contexte et objectif
 
@@ -149,5 +149,37 @@ L'objectif est d'ouvrir une section « Administration », réservée au rôle `a
 - La protection de son propre compte (CA25) évite aussi de se retrouver sans admin. Seul cas restant : deux admins qui se retirent leurs droits au même instant ; `user:create-admin` permet d'en recréer un.
 - Le formulaire révèle à l'admin qu'un email est déjà utilisé : la règle « ne jamais révéler si un compte existe » vise les pages ouvertes aux visiteurs.
 - Pas de dépôt distant : la branche part de `main` local (`87a2886`).
+- Ajout non prévu au plan : `date.service.ts` (`core`), pour afficher les dates en français, avec son test.
+- `RequireAdmin` passe avant le chargement du modèle de l'URL : un non-admin reçoit 403 pour un compte existant comme pour un compte inconnu.
+- La recherche ignore les accents avec MySQL, pas avec la base SQLite des tests.
+- Une confirmation saisie sans mot de passe est refusée en modification : sinon, l'admin croirait avoir changé le mot de passe.
 
 ## Livraison
+
+Vérifications passées : Pint, PHPStan, Pest (271 tests), `vp check`, `vue-tsc`, Vitest (45 tests) et build. Migration `last_login_at` et recherche exécutées aussi sur MySQL. Parcours vérifié dans Chromium, dont la liste au format mobile.
+
+| Critère     | Preuve                                                                                                        |
+| ----------- | ------------------------------------------------------------------------------------------------------------- |
+| CA1         | `AdminAccessTest`, `MenuServiceTest`, Chromium                                                                |
+| CA2, CA3    | `AdminAccessTest`, `CreateUserTest`, `UpdateUserTest`, `DeleteUserTest`                                       |
+| CA4         | `UserListTest`                                                                                                |
+| CA5, CA6    | `DataTableServiceTest`, `UserListTest`, Chromium                                                              |
+| CA7, CA8    | `DataTableServiceTest`, `UserListTest`, `dataTable.service.test.ts` ; tri et changement de page dans Chromium |
+| CA9         | `DataTableServiceTest` ; rechargement dans Chromium                                                           |
+| CA10        | `DataTableServiceTest`                                                                                        |
+| CA11        | Chromium                                                                                                      |
+| CA12        | `LastLoginTest`                                                                                               |
+| CA13        | `UserListTest` (valeur vide), Chromium (« Jamais »)                                                           |
+| CA14, CA15  | `CreateUserTest` ; création et erreurs sous les champs dans Chromium                                          |
+| CA16 à CA19 | `UpdateUserTest` ; CA16 et CA17 aussi dans Chromium                                                           |
+| CA20        | `AdminAccessTest`                                                                                             |
+| CA21        | `UpdateUserTest`                                                                                              |
+| CA22        | Chromium (confirmation et annulation)                                                                         |
+| CA23        | `DeleteUserTest`, Chromium                                                                                    |
+| CA24        | `DeleteUserTest`                                                                                              |
+| CA25        | `UserListTest`, `UpdateUserTest`, `DeleteUserTest`, Chromium                                                  |
+
+À prévoir :
+
+- Lancer `php artisan migrate` au déploiement.
+- Toute future table liée à `users` doit choisir ce que devient une ligne quand le compte est supprimé.
