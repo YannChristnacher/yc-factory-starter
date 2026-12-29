@@ -14,6 +14,7 @@ Ce guide fixe les règles de développement du projet. Chaque règle est illustr
 | Front         | Inertia 3, Vue 3, TypeScript, Nuxt UI 4, Tailwind 4  |
 | Données       | MySQL ; Redis pour le cache, les sessions et la file |
 | Routes typées | Wayfinder                                            |
+| Rôles         | `spatie/laravel-permission` 8, sans les permissions  |
 | Tests         | Pest (back), Vitest via Vite+ (front)                |
 | Qualité       | Pint, PHPStan niveau 7, `vp check`, `vue-tsc`        |
 | Docker        | php, nginx, node, mysql, redis, mailpit              |
@@ -26,6 +27,7 @@ Ce guide fixe les règles de développement du projet. Chaque règle est illustr
 
 - Suivre les conventions de Laravel, sauf indication contraire dans ce guide.
 - Code et commentaires en anglais ; documentation et textes affichés en français.
+- La locale est `fr`. Ajouter le nom français de chaque nouveau champ validé dans `attributes` de `lang/fr/validation.php`.
 - Ranger le code par module métier, avec le même découpage côté back et côté front.
 - `Core` contient ce qui est commun à toute l'application (utilisateur, layout, middleware Inertia). Un module peut dépendre de `Core`, jamais l'inverse.
 - Un module utilise un autre module à travers ses services, sans modifier directement ses modèles.
@@ -38,6 +40,7 @@ Ce guide fixe les règles de développement du projet. Chaque règle est illustr
 
 ```text
 app/Modules/<Module>/
+├── Console/Commands/   commandes artisan, chargées automatiquement
 ├── Dtos/               données regroupées dans un objet typé
 ├── Enums/              états et règles de transition
 ├── Http/Controllers/
@@ -78,6 +81,15 @@ Ne créer que les dossiers utiles. Le reste garde sa place habituelle :
 - Une règle métier non respectée lève une `ValidationException`, pour qu'Inertia transmette l'erreur au front.
 - Une policy refuse les visiteurs non connectés, sauf si son paramètre est `?User`. L'exemple l'utilise uniquement parce que le starter n'a pas encore de connexion.
 - Déclarer `#[UseFactory]` sur chaque modèle : Laravel ne trouve pas seul la factory d'un modèle rangé dans un module.
+
+### Utilisateurs et rôles
+
+- Un utilisateur a un seul rôle, décrit par l'enum `UserRole` (`Core`). Spatie autorise le cumul : créer un utilisateur et changer son rôle uniquement avec `UserService`, jamais avec `assignRole()` ou `syncRoles()`.
+- Vérifier un rôle avec l'enum : `$user->hasRole(UserRole::Admin)`.
+- Ajouter un rôle : un cas dans `UserRole` et une migration qui le crée. Exemple : `create_default_roles`.
+- Ne pas ajouter de propriété, de colonne ou de relation `role`, `roles`, `permission` ou `permissions` au modèle `User` : le package les utilise.
+- Le front ne reçoit de l'utilisateur connecté que les champs de `UserResource`.
+- Comptes de développement, créés par `php artisan db:seed` sauf en production : `user@example.com` et `admin@example.com`, mot de passe `password`.
 
 ## Front
 
@@ -146,6 +158,7 @@ Pas de préfixe `I` sur les interfaces. Le préfixe `_` est réservé au module 
 | Vérifier le front    | `docker compose exec node npm run check` (puis `types:check`, `test`)                 |
 | Corriger le format   | `docker compose exec php composer lint`, `docker compose exec node npm run check:fix` |
 | Régénérer les routes | `docker compose exec php php artisan wayfinder:generate --with-form`                  |
+| Créer un admin       | `docker compose exec php php artisan user:create-admin`                               |
 
 Avant de terminer une tâche, les vérifications back et front doivent passer. La CI lance les mêmes avec `composer ci:check`.
 
