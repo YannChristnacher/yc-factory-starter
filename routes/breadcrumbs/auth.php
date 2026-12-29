@@ -7,5 +7,8 @@ use Diglactic\Breadcrumbs\Generator;
 Breadcrumbs::for('auth.login', fn (Generator $trail) => $trail
     ->push('Connexion', route('auth.login')));
 
+Breadcrumbs::for('auth.password.request', fn (Generator $trail) => $trail
+    ->push('Mot de passe oublié', route('auth.password.request')));
+
 Breadcrumbs::for('auth.password.reset', fn (Generator $trail, string $token) => $trail
     ->push('Nouveau mot de passe', route('auth.password.reset', $token)));

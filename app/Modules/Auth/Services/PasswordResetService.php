@@ -11,6 +11,14 @@ use SensitiveParameter;
 class PasswordResetService
 {
     /**
+     * Sent after the response: waiting for the mail server would reveal that the account exists.
+     */
+    public function sendLink(string $email): void
+    {
+        defer(fn () => Password::sendResetLink(['email' => Str::lower($email)]));
+    }
+
+    /**
      * @throws ValidationException
      */
     public function reset(

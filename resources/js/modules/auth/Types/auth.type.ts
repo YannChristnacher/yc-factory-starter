@@ -4,6 +4,10 @@ export interface LoginFormData {
     remember: boolean;
 }
 
+export interface ForgotPasswordFormData {
+    email: string;
+}
+
 /** Mirrors the props sent by App\Modules\Auth\Http\Controllers\ResetPasswordController. */
 export interface ResetPasswordProps {
     token: string;
