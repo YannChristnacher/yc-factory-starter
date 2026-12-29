@@ -20,7 +20,7 @@ describe('page.service', () => {
     });
 
     it('gives the title and the subtitle of the page', () => {
-        visitPage({ title: 'Title', subtitle: 'Subtitle' });
+        visitPage({ title: 'Title', subtitle: 'Subtitle', breadcrumbs: [] });
 
         const { title, subtitle } = usePageMeta();
 
@@ -29,19 +29,47 @@ describe('page.service', () => {
     });
 
     it('gives a null subtitle when the page has none', () => {
-        visitPage({ title: 'Title', subtitle: null });
+        visitPage({ title: 'Title', subtitle: null, breadcrumbs: [] });
 
         expect(usePageMeta().subtitle.value).toBeNull();
     });
 
-    it('follows the navigation', () => {
-        const page = visitPage({ title: 'First', subtitle: 'Subtitle' });
-        const { title, subtitle } = usePageMeta();
-        expect(title.value).toBe('First');
+    it('gives the breadcrumbs of the page', () => {
+        const breadcrumbs = [{ label: 'Home', to: '/' }, { label: 'Title' }];
+        visitPage({ title: 'Title', subtitle: null, breadcrumbs });
 
-        page.props = { page: { title: 'Second', subtitle: null } };
+        expect(usePageMeta().breadcrumbs.value).toEqual(breadcrumbs);
+    });
+
+    it('gives an empty list when the page has no breadcrumbs', () => {
+        visitPage({ title: 'Title', subtitle: null, breadcrumbs: [] });
+
+        expect(usePageMeta().breadcrumbs.value).toEqual([]);
+    });
+
+    it('follows the navigation', () => {
+        const page = visitPage({
+            title: 'First',
+            subtitle: 'Subtitle',
+            breadcrumbs: [{ label: 'First' }],
+        });
+        const { title, subtitle, breadcrumbs } = usePageMeta();
+        expect(title.value).toBe('First');
+        expect(breadcrumbs.value).toEqual([{ label: 'First' }]);
+
+        page.props = {
+            page: {
+                title: 'Second',
+                subtitle: null,
+                breadcrumbs: [{ label: 'First', to: '/' }, { label: 'Second' }],
+            },
+        };
 
         expect(title.value).toBe('Second');
         expect(subtitle.value).toBeNull();
+        expect(breadcrumbs.value).toEqual([
+            { label: 'First', to: '/' },
+            { label: 'Second' },
+        ]);
     });
 });
