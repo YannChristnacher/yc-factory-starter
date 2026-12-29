@@ -18,3 +18,28 @@ export interface UserRow {
 export interface UserTableProps {
     users: DataTable<UserRow>;
 }
+
+/** The list of roles and their labels live in the PHP enum only. */
+export interface RoleOption {
+    value: string;
+    label: string;
+}
+
+export interface UserFormData {
+    first_name: string;
+    last_name: string;
+    email: string;
+    role: string;
+    password: string;
+    password_confirmation: string;
+}
+
+export interface UserCreateProps {
+    roles: RoleOption[];
+    defaultRole: string;
+}
+
+export interface UserFormProps {
+    roles: RoleOption[];
+    initial: Omit<UserFormData, 'password' | 'password_confirmation'>;
+}

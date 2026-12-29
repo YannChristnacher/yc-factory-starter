@@ -56,7 +56,9 @@ const {
                     class="-mx-2.5"
                     @click="toggleSort(column.key)"
                 />
-                <template v-else>{{ column.label }}</template>
+                <span v-else class="font-medium text-default">
+                    {{ column.label }}
+                </span>
             </template>
             <template
                 v-for="column in columns"

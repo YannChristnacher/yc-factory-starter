@@ -1,3 +1,4 @@
+import { newUserUrl } from '@/modules/administration/Services/user.service';
 import {
     formatDate,
     formatDateTime,
@@ -18,5 +19,5 @@ export const useUserTable = () => {
 
     const createdAt = (date: string | null) => (date ? formatDate(date) : '');
 
-    return { columns, lastLogin, createdAt };
+    return { columns, lastLogin, createdAt, createUrl: newUserUrl() };
 };

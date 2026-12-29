@@ -163,6 +163,7 @@ return [
         'last_name' => 'nom',
         'password' => 'mot de passe',
         'password_confirmation' => 'confirmation du mot de passe',
+        'role' => 'rôle',
         'status' => 'statut',
         'title' => 'titre',
     ],

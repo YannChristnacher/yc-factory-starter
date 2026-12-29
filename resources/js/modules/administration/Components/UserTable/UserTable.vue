@@ -5,7 +5,7 @@ import DataTable from '@/modules/core/Components/DataTable/DataTable.vue';
 
 defineProps<UserTableProps>();
 
-const { columns, lastLogin, createdAt } = useUserTable();
+const { columns, lastLogin, createdAt, createUrl } = useUserTable();
 </script>
 
 <template>
@@ -14,6 +14,13 @@ const { columns, lastLogin, createdAt } = useUserTable();
         :columns="columns"
         empty="Aucun utilisateur trouvé."
     >
+        <template #toolbar>
+            <UButton
+                :to="createUrl"
+                icon="i-lucide-plus"
+                label="Nouvel utilisateur"
+            />
+        </template>
         <template #role="{ row }">
             <UBadge
                 v-if="row.role"

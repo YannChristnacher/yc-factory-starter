@@ -8,5 +8,5 @@ Route::middleware(RequireAdmin::class)
     ->prefix('administration')
     ->name('administration.')
     ->group(function (): void {
-        Route::resource('users', UserController::class)->only(['index']);
+        Route::resource('users', UserController::class)->only(['index', 'create', 'store']);
     });
