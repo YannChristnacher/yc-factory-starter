@@ -3,6 +3,7 @@
 namespace App\Modules\Core\Http\Controllers;
 
 use App\Modules\Core\Dtos\PageDto;
+use App\Modules\Core\Services\BreadcrumbService;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -16,7 +17,11 @@ abstract class PageController
         return Inertia::render($page->component, [
             ...$page->props,
             // Always sent, otherwise a partial reload could leave an outdated title.
-            'page' => Inertia::always($page->meta()),
+            'page' => Inertia::always([
+                ...$page->meta(),
+                // Resolved here rather than injected: child controllers define their own constructor.
+                'breadcrumbs' => app(BreadcrumbService::class)->current(),
+            ]),
         ]);
     }
 }

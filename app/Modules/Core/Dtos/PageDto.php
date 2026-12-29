@@ -25,12 +25,13 @@ final readonly class PageDto
         }
 
         if (array_key_exists('page', $props)) {
-            throw new InvalidArgumentException("The prop \"page\" of the page [{$component}] is reserved for its title and subtitle.");
+            throw new InvalidArgumentException("The prop \"page\" of the page [{$component}] is reserved for its metadata.");
         }
     }
 
     /**
-     * Mirrors the PageMeta interface in resources/js/modules/core/Types/page.type.ts.
+     * PageController adds the breadcrumbs to it. Together they mirror the PageMeta interface
+     * in resources/js/modules/core/Types/page.type.ts.
      *
      * @return array{title: string, subtitle: string|null}
      */
