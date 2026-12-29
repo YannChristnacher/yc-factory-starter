@@ -1,0 +1,79 @@
+# Thème et layouts
+
+Statut : cadrage
+
+## Contexte et objectif
+
+L'application utilise les couleurs par défaut de Nuxt UI et un layout unique, avec menu latéral, appliqué à toutes les pages. Le titre et le fil d'Ariane sont affichés par chaque page.
+
+L'objectif est de donner à l'application un style minimaliste, clair et épuré, tiré des couleurs du logo, et de proposer deux layouts : un pour l'authentification, un pour l'application.
+
+Couleurs du logo :
+
+| Couleur      | Valeur    | Usage                                                       |
+| ------------ | --------- | ----------------------------------------------------------- |
+| Bleu ardoise | `#394053` | Couleur principale : boutons, liens, item actif, titres     |
+| Bleu pâle    | `#BFD7EA` | Fonds et survols, jamais du texte : trop clair sur du blanc |
+
+## Périmètre
+
+### Inclus
+
+- Une palette tirée du logo, appliquée à toute l'application par la configuration du thème.
+- Un thème clair uniquement, quel que soit le réglage du système.
+- Un layout d'authentification : fond uni, card centrale avec le logo, le titre et le sous-titre éventuel ; ni menu, ni fil d'Ariane.
+- Un layout d'application : menu latéral existant, puis en-tête avec le fil d'Ariane, le titre et le sous-titre éventuel, lus avec `usePageMeta()`.
+- Le choix automatique du layout selon l'URL.
+- Une page de démonstration `/auth/example` dans le module d'exemple.
+- L'adaptation des pages « Accueil » et « Tâches », qui n'affichent plus elles-mêmes leur titre ni leur fil d'Ariane.
+- Les règles correspondantes dans `docs/archi.md`.
+
+### Exclu
+
+- La connexion, la déconnexion, l'inscription et le mot de passe oublié.
+- Le thème sombre et le choix du thème par l'utilisateur.
+- La modification du logo, du favicon et de la police.
+- Les pages d'erreur (404, 500…).
+- Le contenu du menu et son fonctionnement.
+
+## Critères d'acceptation
+
+### Style
+
+- **CA1** : étant donné une page quelconque, quand elle est affichée, alors les boutons principaux, les liens et l'item actif du menu utilisent le bleu ardoise du logo, et les fonds teintés une nuance de son bleu pâle.
+- **CA2** : étant donné un texte ou un bouton principal, quand il est affiché, alors son contraste avec le fond est d'au moins 4,5:1.
+- **CA3** : étant donné un système réglé en thème sombre, ou un choix sombre déjà enregistré dans le navigateur, quand une page est affichée, alors elle reste en thème clair.
+
+### Choix du layout
+
+- **CA4** : étant donné une URL dont un segment du chemin est exactement `auth` (`/auth/login`), quand la page est affichée, alors elle utilise le layout d'authentification.
+- **CA5** : étant donné toute autre URL, y compris `/authors` ou `/example/tasks?from=/auth/login`, quand la page est affichée, alors elle utilise le layout d'application.
+- **CA6** : étant donné une navigation entre une page d'authentification et une page de l'application, dans un sens ou dans l'autre, quand la page change, alors le layout change aussi, sans rechargement complet.
+
+### Layout d'authentification
+
+- **CA7** : étant donné une page d'authentification, quand elle est affichée, alors une card centrée sur un fond uni contient le logo, le titre, le sous-titre s'il existe, puis le contenu de la page ; le menu et le fil d'Ariane sont absents.
+- **CA8** : étant donné un écran de mobile ou un contenu plus haut que l'écran, quand la page est affichée, alors la card reste entièrement accessible, sans défilement horizontal.
+
+### Layout d'application
+
+- **CA9** : étant donné une page de l'application, quand elle est affichée, alors le layout montre le menu, le fil d'Ariane, le titre et le contenu ; le titre n'apparaît qu'une fois et constitue le seul `h1`.
+- **CA10** : étant donné une page sans sous-titre, quand elle est affichée, alors aucun espace vide ne le remplace ; avec un sous-titre, il est affiché sous le titre.
+- **CA11** : étant donné un fil d'Ariane réduit à la page courante (« Accueil »), quand la page est affichée, alors le fil n'est pas affiché, car il répéterait le titre.
+- **CA12** : étant donné les pages existantes, quand elles sont affichées sur ordinateur ou sur mobile, alors le menu (réduction, panneau mobile) et les actions sur les tâches fonctionnent comme avant.
+
+### Page de démonstration
+
+- **CA13** : étant donné un visiteur non connecté, quand il ouvre `/auth/example` hors production, alors la page s'affiche ; en production, elle répond 404.
+
+## Plan
+
+À compléter après validation du périmètre.
+
+## Décisions et écarts
+
+- Layout déduit de l'URL, à la demande de l'utilisateur : une page n'a rien à déclarer.
+- Un segment entier est comparé, et non une simple sous-chaîne, pour ne pas confondre `/authors` avec `/auth`.
+- `main` n'a pas de dépôt distant : la branche part de la version locale.
+
+## Livraison
