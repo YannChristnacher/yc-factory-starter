@@ -41,6 +41,8 @@ return [
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
+            // Duration of "Rester connecté", in minutes: 30 days.
+            'remember' => 60 * 24 * 30,
         ],
     ],
 
