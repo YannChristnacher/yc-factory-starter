@@ -1,6 +1,6 @@
 # Page breadcrumb
 
-Statut : développement
+Statut : livré
 
 ## Contexte et objectif
 
@@ -93,3 +93,23 @@ L'objectif est d'ajouter un fil d'Ariane décrit dans le back, module par module
 - Liens internes relatifs : la vérification de la tâche 4 dans Chromium a montré que Nuxt UI traite toute URL absolue comme externe, donc recharge la page (CA9). `BreadcrumbService` retire l'hôte de l'application, pour que les définitions gardent `route()` tel quel. Les tests des tâches 1 et 2, qui attendaient des URL absolues, ont été corrigés, car ils contredisaient CA9.
 
 ## Livraison
+
+Vérifications : Pint, PHPStan, Pest (51 tests), `vp check`, `vue-tsc`, Vitest (8 tests) et build passent.
+
+| Critère | Preuve                                                                                                                   |
+| ------- | ------------------------------------------------------------------------------------------------------------------------ |
+| CA1     | `BreadcrumbServiceTest`, `PageControllerTest` et `TaskTest` : ordre des éléments, controllers inchangés                  |
+| CA2     | `BreadcrumbServiceTest` : parents avec lien, page courante sans lien                                                     |
+| CA3     | `BreadcrumbServiceTest` : modèle de la route utilisé dans le libellé et le lien                                          |
+| CA4     | `BreadcrumbServiceTest` : tous les fichiers du dossier sont chargés, dont ceux des deux modules                          |
+| CA5     | `BreadcrumbServiceTest` (route sans nom, fil manquant) et `PageControllerTest`                                           |
+| CA6     | `BreadcrumbServiceTest` et `PageControllerTest` : fil vide en production, erreur journalisée                             |
+| CA7     | `page.service.test.ts`, avec `usePage` simulé ; types vérifiés par `vue-tsc`                                             |
+| CA8     | `PageControllerTest` : rechargement partiel                                                                              |
+| CA9     | Vérifié dans Chromium : fil visible, clic sur « Accueil » sans rechargement, puis retour arrière. Pas de test automatisé |
+| CA10    | `WelcomeTest` et `TaskTest` : contenu, droits, titres et 404 en production                                               |
+
+Limites connues :
+
+- Si l'application force un schéma ou un hôte différent de celui de la requête (`URL::forceScheme()`, par exemple), les liens restent absolus : ils fonctionnent, mais rechargent la page.
+- Une page oubliée n'est détectée que si elle est affichée, à la main ou par le test de sa route.
