@@ -1,6 +1,6 @@
 # Menu
 
-Statut : développement
+Statut : livré
 
 ## Contexte et objectif
 
@@ -126,3 +126,30 @@ L'objectif est d'ajouter un menu latéral gauche. Le back définit les items et 
 - Un item invalide (CA7) lève une erreur même en production et même s'il est masqué : tout test affichant une page le détecte avant.
 
 ## Livraison
+
+Vérifications : Pint, PHPStan, Pest (67 tests), `vp check`, `vue-tsc`, Vitest (14 tests) et build passent.
+
+| Critère | Preuve                                                                                                                             |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| CA1     | `MenuServiceTest` (ordre, contenu) et `MenuTest` (les deux pages, controllers inchangés)                                           |
+| CA2     | `MenuServiceTest`                                                                                                                  |
+| CA3     | `MenuTest` : deux utilisateurs, avec `Gate::allows()`                                                                              |
+| CA4     | `MenuServiceTest`                                                                                                                  |
+| CA5     | `MenuTest`                                                                                                                         |
+| CA6     | `MenuServiceTest` et `MenuTest`                                                                                                    |
+| CA7     | `MenuItemTest` et `MenuServiceTest` (icône)                                                                                        |
+| CA8     | `MenuServiceTest`                                                                                                                  |
+| CA9     | Chromium : hauteur, en-tête, défilement avec 30 items temporaires. Logo peu lisible en thème sombre                                |
+| CA10    | Chromium : mode réduit, titre au survol, sous-éléments à la souris et au clavier                                                   |
+| CA11    | Chromium : navigation et rechargement                                                                                              |
+| CA12    | Chromium, en taille mobile : ouverture du panneau, fermeture après navigation                                                      |
+| CA13    | Chromium : la page n'est pas rechargée                                                                                             |
+| CA14    | `menu.service.test.ts` et Chromium, avec un groupe temporaire non commité                                                          |
+| CA15    | Chromium : entrées désactivées et « Mon compte ». Le nom d'un utilisateur connecté n'est pas vérifié à l'écran, faute de connexion |
+| CA16    | `WelcomeTest`, `TaskTest` et `PageControllerTest`, inchangés                                                                       |
+
+Limites connues :
+
+- Le logo contient du bleu foncé, peu lisible en thème sombre. Le fichier n'a pas été modifié.
+- `icons.test.ts` ne vérifie que les icônes citées dans `app/`, pas celles du front.
+- Deux groupes portant le même titre s'ouvriraient ensemble : le titre identifie le groupe.
