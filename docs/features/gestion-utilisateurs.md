@@ -83,7 +83,7 @@ L'objectif est d'ouvrir une section « Administration », réservée au rôle `a
 | --- | --------------------------------- | --------------------------------- | ---- |
 | 1   | Dernière connexion                | CA12                              | [x]  |
 | 2   | Tableau réutilisable, back        | CA5 à CA10                        | [x]  |
-| 3   | Tableau réutilisable, front       | CA7 à CA9, CA11                   | [ ]  |
+| 3   | Tableau réutilisable, front       | CA7 à CA9, CA11                   | [x]  |
 | 4   | Liste des utilisateurs            | CA1 à CA11, CA13, CA20            | [ ]  |
 | 5   | Création                          | CA2, CA3, CA14, CA15              | [ ]  |
 | 6   | Modification                      | CA2, CA3, CA16 à CA19, CA21, CA25 | [ ]  |
