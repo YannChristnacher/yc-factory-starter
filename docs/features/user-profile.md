@@ -60,7 +60,7 @@ L'objectif est d'activer ces deux entrées et d'ajouter une page où chaque util
 | --- | ------------------------------ | --------------------------- | ---- |
 | 1   | Déconnexion                    | CA1, CA2, CA3, CA12         | [x]  |
 | 2   | Page de profil et informations | CA1, CA4 à CA8, CA12 à CA14 | [x]  |
-| 3   | Changement de mot de passe     | CA9 à CA14                  | [ ]  |
+| 3   | Changement de mot de passe     | CA9 à CA14                  | [x]  |
 | 4   | Documentation                  | aucun (périmètre)           | [ ]  |
 
 ### Tâche 1 : déconnexion

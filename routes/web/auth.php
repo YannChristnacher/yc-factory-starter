@@ -3,6 +3,7 @@
 use App\Modules\Auth\Http\Controllers\ForgotPasswordController;
 use App\Modules\Auth\Http\Controllers\LoginController;
 use App\Modules\Auth\Http\Controllers\ProfileController;
+use App\Modules\Auth\Http\Controllers\ProfilePasswordController;
 use App\Modules\Auth\Http\Controllers\ResetPasswordController;
 use Illuminate\Support\Facades\Route;
 
@@ -26,4 +27,5 @@ Route::name('auth.')->group(function (): void {
 
     Route::get('profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('profile/password', [ProfilePasswordController::class, 'update'])->name('profile.password.update');
 });

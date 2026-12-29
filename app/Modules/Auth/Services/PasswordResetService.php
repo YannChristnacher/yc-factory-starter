@@ -10,6 +10,8 @@ use SensitiveParameter;
 
 class PasswordResetService
 {
+    public function __construct(private readonly UserService $users) {}
+
     /**
      * Sent after the response: waiting for the mail server would reveal that the account exists.
      */
@@ -30,8 +32,7 @@ class PasswordResetService
             // Emails are stored in lowercase.
             ['email' => Str::lower($email), 'token' => $token, 'password' => $password],
             function (User $user, #[SensitiveParameter] string $password): void {
-                // The new token disables "Rester connecté" on every device.
-                $user->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
+                $this->users->changePassword($user, $password);
             },
         );
 

@@ -9,7 +9,9 @@ use App\Modules\Auth\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use SensitiveParameter;
 
 /**
  * The only place that gives roles: the package allows several per user, the application only one.
@@ -62,6 +64,16 @@ class UserService
         } catch (UniqueConstraintViolationException) {
             $this->failForUsedEmail();
         }
+    }
+
+    public function changePassword(User $user, #[SensitiveParameter] string $password): void
+    {
+        DB::transaction(function () use ($user, $password): void {
+            // The new token disables "Rester connecté" on every device.
+            $user->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
+
+            Password::deleteToken($user);
+        });
     }
 
     public function changeRole(User $user, UserRole $role): User

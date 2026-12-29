@@ -5,6 +5,11 @@ export interface Profile {
     email: string;
 }
 
+export interface PasswordFormData {
+    password: string;
+    password_confirmation: string;
+}
+
 export interface ProfileProps {
     profile: Profile;
 }
