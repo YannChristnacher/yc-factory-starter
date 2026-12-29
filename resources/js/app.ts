@@ -2,6 +2,9 @@ import { createInertiaApp } from '@inertiajs/vue3';
 import ui from '@nuxt/ui/vue-plugin';
 import type { DefineComponent } from 'vue';
 import AppLayout from '@/modules/core/Layouts/AppLayout.vue';
+import AuthLayout from '@/modules/core/Layouts/AuthLayout.vue';
+import RootLayout from '@/modules/core/Layouts/RootLayout.vue';
+import { isAuthUrl } from '@/modules/core/Services/layout.service';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -21,7 +24,10 @@ void createInertiaApp({
         return (await page()).default;
     },
     title: (title) => (title ? `${title} - ${appName}` : appName),
-    layout: () => AppLayout,
+    layout: (_name, page) => [
+        RootLayout,
+        isAuthUrl(page.url) ? AuthLayout : AppLayout,
+    ],
     withApp: (app) => {
         app.use(ui);
         app.directive('focus', {
