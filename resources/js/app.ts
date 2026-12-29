@@ -1,5 +1,7 @@
 import { createInertiaApp } from '@inertiajs/vue3';
+import ui from '@nuxt/ui/vue-plugin';
 import type { DefineComponent } from 'vue';
+import AppLayout from '@/modules/core/Layouts/AppLayout.vue';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -8,7 +10,7 @@ const pages = import.meta.glob<{ default: DefineComponent }>(
 );
 
 void createInertiaApp({
-    // Page names are paths relative to resources/js, e.g. "modules/_exemple/Pages/Index".
+    // Page names are paths relative to resources/js, e.g. "modules/_example/Pages/Index".
     resolve: async (name) => {
         const page = pages[`./${name}.vue`];
 
@@ -19,7 +21,9 @@ void createInertiaApp({
         return (await page()).default;
     },
     title: (title) => (title ? `${title} - ${appName}` : appName),
+    layout: () => AppLayout,
     withApp: (app) => {
+        app.use(ui);
         app.directive('focus', {
             mounted: (el: HTMLElement, shouldFocus) => {
                 if (shouldFocus.value !== false) {

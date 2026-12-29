@@ -1,5 +1,7 @@
 /.phpunit.cache
 /bootstrap/ssr
+/auto-imports.d.ts
+/components.d.ts
 /node_modules
 /public/build
 /public/fonts-manifest.dev.json
@@ -38,7 +40,6 @@ yarn-error.log
 /.pi
 /.mcp.json
 /AGENTS.md
-/CLAUDE.md
 /boost.json
 /opencode.json
 /opencode.jsonc

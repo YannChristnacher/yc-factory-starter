@@ -1,0 +1,139 @@
+# Architecture
+
+Ce guide fixe les règles de développement du projet. Chaque règle est illustrée par le module d'exemple : en cas de doute, copier sa façon de faire.
+
+- Back : `app/Modules/_Example`
+- Front : `resources/js/modules/_example`
+- Page : <http://localhost:8000/example/tasks> (répond 404 en production)
+
+## Stack
+
+| Domaine       | Choix                                                |
+| ------------- | ---------------------------------------------------- |
+| Back          | PHP 8.5, Laravel 13                                  |
+| Front         | Inertia 3, Vue 3, TypeScript, Nuxt UI 4, Tailwind 4  |
+| Données       | MySQL ; Redis pour le cache, les sessions et la file |
+| Routes typées | Wayfinder                                            |
+| Tests         | Pest (back), Vitest via Vite+ (front)                |
+| Qualité       | Pint, PHPStan niveau 7, `vp check`, `vue-tsc`        |
+| Docker        | php, nginx, node, mysql, redis, mailpit              |
+
+- Aucun worker de file ne tourne dans Docker : pour traiter les jobs, lancer `docker compose exec php php artisan queue:work`.
+- Les tests back utilisent SQLite en mémoire, pas MySQL : éviter le SQL propre à MySQL, ou le vérifier à part.
+- Le SSR est désactivé (`INERTIA_SSR_ENABLED`).
+
+## Règles générales
+
+- Suivre les conventions de Laravel, sauf indication contraire dans ce guide.
+- Code et commentaires en anglais ; documentation et textes affichés en français.
+- Ranger le code par module métier, avec le même découpage côté back et côté front.
+- `Core` contient ce qui est commun à toute l'application (utilisateur, layout, middleware Inertia). Un module peut dépendre de `Core`, jamais l'inverse.
+- Un module utilise un autre module à travers ses services, sans modifier directement ses modèles.
+- Commenter le pourquoi, pas ce que le code dit déjà. PHPDoc uniquement pour les types que PHP n'exprime pas.
+- Extraire la logique dupliquée : dans une méthode privée si elle reste dans la classe, dans un service si elle est partagée.
+- Viser 30 lignes maximum par méthode.
+- Ne pas ajouter de repository ni d'interface sans besoin réel : un service et Eloquent suffisent.
+
+## Back
+
+```text
+app/Modules/<Module>/
+├── Enums/              états et règles de transition
+├── Http/Controllers/
+├── Http/Middlewares/
+├── Http/Requests/      validation et autorisation
+├── Http/Resources/     données envoyées au front
+├── Models/
+├── Policies/           droits
+└── Services/           logique métier
+```
+
+Ne créer que les dossiers utiles. Le reste garde sa place habituelle :
+
+- `routes/web/<module>.php`, chargé automatiquement
+- `database/migrations` et `database/factories`
+- `tests/Feature/Modules/<Module>` et `tests/Unit/Modules/<Module>`
+
+### Où va quoi
+
+| Besoin                             | Emplacement      | Exemple                               |
+| ---------------------------------- | ---------------- | ------------------------------------- |
+| Enchaîner les étapes d'une requête | Controller       | `Http/Controllers/TaskController.php` |
+| Valider les entrées                | FormRequest      | `Http/Requests/StoreTaskRequest.php`  |
+| Vérifier un droit                  | Policy           | `Policies/TaskPolicy.php`             |
+| Appliquer une règle métier         | Service, ou enum | `Services/TaskService.php`            |
+| Décrire des états                  | Enum             | `Enums/TaskStatus.php`                |
+| Exposer des données                | Resource         | `Http/Resources/TaskResource.php`     |
+
+- Un controller ne contient aucune logique métier : il appelle un service, puis renvoie une page Inertia ou une redirection.
+- Ne jamais envoyer un modèle brut à une page : passer par une Resource.
+- Une règle métier non respectée lève une `ValidationException`, pour qu'Inertia transmette l'erreur au front.
+- Une policy refuse les visiteurs non connectés, sauf si son paramètre est `?User`. L'exemple l'utilise uniquement parce que le starter n'a pas encore de connexion.
+- Déclarer `#[UseFactory]` sur chaque modèle : Laravel ne trouve pas seul la factory d'un modèle rangé dans un module.
+
+## Front
+
+```text
+resources/js/modules/<module>/
+├── Components/<Nom>/<Nom>.vue    affichage
+├── Components/<Nom>/<nom>.ts     événements et état du composant
+├── Pages/                        pages Inertia
+├── Services/                     logique et appels au back
+└── Types/                        types du module
+```
+
+### Le back pilote le front
+
+- Les données arrivent par les props Inertia. Pas d'appel API direct, sauf besoin que les props ne couvrent pas.
+- Le back calcule les droits et les actions possibles ; le front les affiche. Exemple : `can` et `nextStatuses` dans `TaskResource`, utilisés par `TaskItem.vue`.
+- Une information métier n'est définie qu'une fois, dans le back. Le front ne redéclare jamais les valeurs d'un enum PHP et ne compare jamais une valeur en dur (`status === 'done'`). Exemple : `TaskStatus.php` porte les valeurs, libellés, couleurs et transitions, et `TaskResource` les transmet.
+- Les types TypeScript décrivent la forme des données reçues, pas la liste des valeurs possibles.
+- Un calcul qui dépend d'une règle métier se fait aussi dans le back. Exemple : `remaining`, le nombre de tâches restantes.
+- Après une action, le back redirige et Inertia recharge les props. Ne pas recopier ces données dans un store.
+- Pas d'état global au niveau d'un module JS : avec le SSR, il serait partagé entre les utilisateurs.
+
+### Composants
+
+- Un fichier `.vue` ne contient que de l'affichage. Les événements vont dans le `.ts` voisin (`useTaskItem`), la logique dans un service.
+- Pas de type déclaré dans un `.vue` : les types, props comprises, vont dans `Types/`.
+- Découper un composant qui dépasse 100 lignes.
+- Extraire un élément d'interface utilisé au moins deux fois.
+- Utiliser Nuxt UI en priorité. Ses composants (`UButton`, `UCard`…) sont importés automatiquement.
+- Ne jamais écrire une URL en dur : importer l'action générée par Wayfinder depuis `@/actions`. Exemple : `Services/task.service.ts`.
+
+## Nommage
+
+| Élément                 | Convention                 | Exemple                           |
+| ----------------------- | -------------------------- | --------------------------------- |
+| Module back / front     | `PascalCase` / `camelCase` | `Billing` / `billing`             |
+| Composant et page Vue   | `PascalCase.vue`           | `TaskItem.vue`                    |
+| Logique d'un composant  | `camelCase.ts`, `useXxx`   | `taskItem.ts`, `useTaskItem`      |
+| Service, type, test     | suffixe                    | `task.service.ts`, `task.type.ts` |
+| Page rendue par Inertia | chemin depuis `js/`        | `modules/_example/Pages/Index`    |
+
+Pas de préfixe `I` sur les interfaces. Le préfixe `_` est réservé au module d'exemple.
+
+## Tests
+
+- Back : tester chaque route (succès, validation, droits) et chaque règle métier.
+- Front : tester les services. Placer le test à côté du fichier : `task.service.test.ts`.
+- E2E : à ajouter avec Playwright au premier parcours sensible (connexion, paiement…). Pas encore installé.
+
+## Commandes
+
+| Action               | Commande                                                                              |
+| -------------------- | ------------------------------------------------------------------------------------- |
+| Démarrer             | `docker compose up -d`                                                                |
+| Vérifier le back     | `docker compose exec php composer test`                                               |
+| Vérifier le front    | `docker compose exec node npm run check` (puis `types:check`, `test`)                 |
+| Corriger le format   | `docker compose exec php composer lint`, `docker compose exec node npm run check:fix` |
+| Régénérer les routes | `docker compose exec php php artisan wayfinder:generate --with-form`                  |
+
+Avant de terminer une tâche, les vérifications back et front doivent passer. La CI lance les mêmes avec `composer ci:check`.
+
+## Créer un module
+
+1. Back : migration, modèle, factory, service, puis requests, resource, controller et routes.
+2. Tests Pest.
+3. Front : types, service et son test, composants, page.
+4. Lancer toutes les vérifications.

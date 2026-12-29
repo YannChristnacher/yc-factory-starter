@@ -1,6 +1,6 @@
 import inertia from '@inertiajs/vite';
 import { wayfinder } from '@laravel/vite-plugin-wayfinder';
-import tailwindcss from '@tailwindcss/vite';
+import ui from '@nuxt/ui/vite';
 import vue from '@vitejs/plugin-vue';
 import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
@@ -18,7 +18,6 @@ export default defineConfig({
             ],
         }),
         inertia(),
-        tailwindcss(),
         vue({
             template: {
                 transformAssetUrls: {
@@ -27,6 +26,8 @@ export default defineConfig({
                 },
             },
         }),
+        // Also registers the Tailwind plugin.
+        ui({ router: 'inertia' }),
         wayfinder({
             formVariants: true,
         }),
@@ -44,6 +45,9 @@ export default defineConfig({
                 '**/vendor/**',
             ],
         },
+    },
+    test: {
+        include: ['resources/js/**/*.test.ts'],
     },
     lint: {
         ignorePatterns: [
