@@ -47,6 +47,7 @@ app/Modules/<Module>/
 ├── Http/Middlewares/
 ├── Http/Requests/      validation et autorisation
 ├── Http/Resources/     données envoyées au front
+├── Listeners/          réactions aux événements, déclarées dans `AppServiceProvider`
 ├── Models/
 ├── Policies/           droits
 └── Services/           logique métier
@@ -77,6 +78,7 @@ Ne créer que les dossiers utiles. Le reste garde sa place habituelle :
 - Toute route qui affiche une page a un nom et un fil d'Ariane du même nom, défini avec `Breadcrumbs::for()`. `PageController` l'envoie seul : le controller n'a rien à faire. S'il manque, la page lève une erreur ; en production, l'erreur est journalisée et le fil est vide. Exemple : `routes/breadcrumbs/example.php`.
 - Définir le menu dans `app/Menu/AppMenu.php` uniquement, avec des `MenuItem` sur deux niveaux au plus. `MenuService` (`Core`) l'envoie à toutes les pages, avec l'item actif.
 - Le paramètre `visible` d'un `MenuItem` est évalué à chaque requête : `Gate::allows()` ou toute autre condition. Il masque l'item, mais ne protège pas la page : la route garde ses propres contrôles.
+- Un item n'est actif que sur sa propre route. S'il regroupe d'autres pages (création, modification), ajouter `activeOn: 'administration.users.*'`.
 - Ne jamais envoyer un modèle brut à une page : passer par une Resource.
 - Une règle métier non respectée lève une `ValidationException`, pour qu'Inertia transmette l'erreur au front.
 - Une policy refuse les visiteurs non connectés, sauf si son paramètre est `?User`.
@@ -90,9 +92,25 @@ Ne créer que les dossiers utiles. Le reste garde sa place habituelle :
 - Ne jamais révéler si un compte existe : même message pour un email inconnu et un compte réel.
 - Après une action, afficher un message avec `AlertService` (`Core`) : il survit à la redirection et les deux layouts l'affichent.
 
+### Administration
+
+- Le module `Administration` contient les pages réservées aux admins. Il utilise les services des autres modules, jamais l'inverse.
+- Déclarer ses routes dans le groupe de `routes/web/administration.php` : le middleware `RequireAdmin` les protège, et un test le vérifie. Ajouter la page dans la section « Administration » de `AppMenu`.
+- Un admin ne peut ni modifier ni supprimer son propre compte depuis cette section (`UserPolicy`) : il ne risque pas de laisser l'application sans admin.
+
+### Tableaux
+
+Une liste à rechercher, filtrer, trier ou paginer utilise le tableau commun de `Core`. Exemple : `UserListService` et `UserTable.vue`.
+
+- Back : décrire le tableau avec `DataTableDto` (colonnes de recherche, tris, filtres), puis appeler `DataTableService::paginate()` avec la requête Eloquent et la Resource d'une ligne. Toute autre valeur dans l'URL est ignorée.
+- Front : passer le résultat à `DataTable`, avec les colonnes. La clé d'une colonne est à la fois le champ de la ligne, le nom du slot de sa cellule et celui du tri dans `DataTableDto`. Le slot `toolbar` reçoit les boutons.
+- L'état du tableau est dans l'URL, sous la forme `?search=…&sort=…&filters[role]=…`. Après une action sur une ligne, rediriger avec `back()` pour le conserver.
+- Précharger les relations affichées (`with()`), et indexer les colonnes triées d'une grande table.
+- Envoyer les dates en UTC (`toJSON()`) et les afficher avec `date.service.ts`.
+
 ### Utilisateurs et rôles
 
-- Un utilisateur a un seul rôle, décrit par l'enum `UserRole` (`Auth`). Spatie autorise le cumul : créer un utilisateur et changer son rôle uniquement avec `UserService`, jamais avec `assignRole()` ou `syncRoles()`.
+- Un utilisateur a un seul rôle, décrit par l'enum `UserRole` (`Auth`). Spatie autorise le cumul : créer, modifier ou supprimer un utilisateur et changer son rôle uniquement avec `UserService`, jamais avec `assignRole()` ou `syncRoles()`.
 - Changer un mot de passe uniquement avec `UserService::changePassword()` : il désactive aussi « Rester connecté » sur tous les appareils et le lien de mot de passe perdu en attente.
 - La page `/profile` porte toujours sur l'utilisateur connecté : ne jamais y accepter l'identifiant d'un autre compte.
 - Vérifier un rôle avec l'enum : `$user->hasRole(UserRole::Admin)`.
