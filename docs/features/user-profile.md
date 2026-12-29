@@ -1,6 +1,6 @@
 # Profil utilisateur
 
-Statut : développement
+Statut : livré
 
 ## Contexte et objectif
 
@@ -104,3 +104,25 @@ L'objectif est d'activer ces deux entrées et d'ajouter une page où chaque util
 - Après l'enregistrement, l'email reste affiché avec la casse saisie jusqu'au prochain chargement de la page ; il est bien enregistré en minuscules.
 
 ## Livraison
+
+Vérifications passées : Pint, PHPStan, Pest (182 tests), `vp check`, `vue-tsc`, Vitest (32 tests) et build. Parcours complet vérifié dans Chromium avec trois navigateurs séparés, dont un au format mobile.
+
+| Critère  | Preuve                                                                                         |
+| -------- | ---------------------------------------------------------------------------------------------- |
+| CA1      | Chromium ; route appelée par « Déconnexion » : `session.service.test.ts`                       |
+| CA2      | `LogoutTest`, Chromium                                                                         |
+| CA3      | `LogoutTest`, Chromium ; le test échoue si `logoutCurrentDevice()` est remplacé par `logout()` |
+| CA4, CA5 | `ProfileTest`, Chromium                                                                        |
+| CA6      | `ProfileTest`, Chromium                                                                        |
+| CA7      | `ProfileTest` ; affichage sous le champ vérifié dans Chromium pour le prénom                   |
+| CA8      | `ProfileTest`                                                                                  |
+| CA9      | `ProfilePasswordTest`, `profile.service.test.ts` ; champs vidés vérifiés dans Chromium         |
+| CA10     | `ProfilePasswordTest`, Chromium pour la confirmation différente                                |
+| CA11     | `ProfilePasswordTest`, Chromium avec deux navigateurs                                          |
+| CA12     | `LogoutTest`, `ProfileTest`, `ProfilePasswordTest`                                             |
+| CA13     | `ProfileTest`, `ProfilePasswordTest`                                                           |
+| CA14     | `ProfileTest`, `ProfilePasswordTest`                                                           |
+
+À prévoir :
+
+- Après une déconnexion, le bouton « Précédent » peut réafficher la dernière page gardée en mémoire par le navigateur ; toute action y renvoie vers la connexion. Le chiffrement de l'historique d'Inertia permettrait de l'éviter.
