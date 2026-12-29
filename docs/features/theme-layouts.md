@@ -1,6 +1,6 @@
 # Thème et layouts
 
-Statut : développement
+Statut : livré
 
 ## Contexte et objectif
 
@@ -74,7 +74,7 @@ Couleurs du logo :
 | 2   | En-tête dans le layout de l'application      | CA9 à CA12     | [x]  |
 | 3   | Layout d'authentification et choix du layout | CA4 à CA8      | [x]  |
 | 4   | Page de démonstration                        | CA6, CA7, CA13 | [x]  |
-| 5   | Documentation et vérification finale         | tous           | [ ]  |
+| 5   | Documentation et vérification finale         | tous           | [x]  |
 
 ### Tâche 1 : thème du logo, clair uniquement
 
@@ -115,5 +115,30 @@ Couleurs du logo :
 - Layout déduit de l'URL, à la demande de l'utilisateur : une page n'a rien à déclarer.
 - Un segment entier est comparé, et non une simple sous-chaîne, pour ne pas confondre `/authors` avec `/auth`.
 - `main` n'a pas de dépôt distant : la branche part de la version locale.
+- Couleurs d'état (succès, info, alerte, erreur) foncées en plus du plan : celles de Nuxt UI ne respectaient pas CA2 (2,02:1 pour « Terminée », 3,81:1 pour « Supprimer »).
+- « Accueil » affichait le nom de l'application en `h1`. Le layout y affiche désormais « Accueil », et la page « Bienvenue sur … ».
+- La card des tâches est alignée à gauche, sous le titre, et non plus centrée.
 
 ## Livraison
+
+Vérifications : Pint, PHPStan, Pest (69 tests), `vp check`, `vue-tsc`, Vitest (24 tests) et build passent.
+
+| Critère  | Preuve                                                                                                                |
+| -------- | --------------------------------------------------------------------------------------------------------------------- |
+| CA1      | Chromium : bouton et item actif en `rgb(57, 64, 83)`, captures des deux layouts                                       |
+| CA2      | Chromium : contraste mesuré sur les textes de `/auth/example` et des tâches dans leurs trois états, 6,07:1 au minimum |
+| CA3      | Chromium : système sombre et choix sombre enregistré                                                                  |
+| CA4, CA5 | `layout.service.test.ts`                                                                                              |
+| CA6      | Chromium : aller et retour sans rechargement                                                                          |
+| CA7      | `AuthExampleTest` et Chromium                                                                                         |
+| CA8      | Chromium en 360 × 640, avec une card de plus de 1 500 px                                                              |
+| CA9      | Chromium : un seul `h1`, titre de l'onglet, fil d'Ariane                                                              |
+| CA10     | Chromium : sans sous-titre, puis avec un sous-titre ajouté à la réponse du serveur par le script de test              |
+| CA11     | `page.service.test.ts` et Chromium                                                                                    |
+| CA12     | Chromium : réduction du menu, panneau mobile, ajout, changement d'état et suppression d'une tâche                     |
+| CA13     | `AuthExampleTest`                                                                                                     |
+
+Limites connues :
+
+- La mesure de contraste ne couvre ni les textes indicatifs des champs, ni les éléments désactivés, ni les couleurs « alerte », qu'aucune page n'utilise.
+- Les vérifications dans Chromium ont été faites avec un script temporaire, non commité.

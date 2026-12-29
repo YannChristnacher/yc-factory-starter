@@ -93,13 +93,21 @@ resources/js/modules/<module>/
 ### Le back pilote le front
 
 - Les données arrivent par les props Inertia. Pas d'appel API direct, sauf besoin que les props ne couvrent pas.
-- Le titre, le sous-titre et le fil d'Ariane viennent du back : les lire avec `usePageMeta()` (`core/Services/page.service.ts`), sans les écrire en dur ni les déclarer en props. Exemple : `Pages/Index.vue`.
+- Le titre, le sous-titre et le fil d'Ariane viennent du back : les lire avec `usePageMeta()` (`core/Services/page.service.ts`), sans les écrire en dur ni les déclarer en props. Les layouts les affichent déjà : une page ne contient que son contenu, sans `h1` ni `<Head>`. Exemple : `Pages/Index.vue`.
 - Le back calcule les droits et les actions possibles ; le front les affiche. Exemple : `can` et `nextStatuses` dans `TaskResource`, utilisés par `TaskItem.vue`.
 - Une information métier n'est définie qu'une fois, dans le back. Le front ne redéclare jamais les valeurs d'un enum PHP et ne compare jamais une valeur en dur (`status === 'done'`). Exemple : `TaskStatus.php` porte les valeurs, libellés, couleurs et transitions, et `TaskResource` les transmet.
 - Les types TypeScript décrivent la forme des données reçues, pas la liste des valeurs possibles.
 - Un calcul qui dépend d'une règle métier se fait aussi dans le back. Exemple : `remaining`, le nombre de tâches restantes.
 - Après une action, le back redirige et Inertia recharge les props. Ne pas recopier ces données dans un store.
 - Pas d'état global au niveau d'un module JS : avec le SSR, il serait partagé entre les utilisateurs.
+
+### Style et layouts
+
+- Le layout est choisi selon l'URL, dans `app.ts` : `AuthLayout` (card centrée, sans menu) si un segment du chemin est `auth` (`/auth/login`), `AppLayout` (menu et en-tête) sinon. Une page n'a rien à déclarer. Exemple : <http://localhost:8000/auth/example>.
+- `RootLayout` contient ce qui est commun aux deux layouts.
+- Les couleurs viennent du logo et sont définies dans `resources/css/app.css` (palette `brand`). Utiliser les couleurs de Nuxt UI (`primary`, `text-muted`, `bg-elevated`…), jamais une valeur en dur.
+- Le bleu pâle du logo est réservé aux fonds : il est trop clair pour du texte.
+- Le thème est clair uniquement : ne pas écrire de variante `dark:`.
 
 ### Composants
 
