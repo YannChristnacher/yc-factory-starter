@@ -29,6 +29,9 @@ export default defineConfig({
         // Also registers the Tailwind plugin.
         ui({
             router: 'inertia',
+            // The application only has a light theme.
+            colorMode: false,
+            ui: { colors: { primary: 'brand' } },
             icon: {
                 clientBundle: {
                     // Without it, the browser downloads each icon from the Iconify API.
