@@ -38,6 +38,7 @@ Ce guide fixe les règles de développement du projet. Chaque règle est illustr
 
 ```text
 app/Modules/<Module>/
+├── Dtos/               données regroupées dans un objet typé
 ├── Enums/              états et règles de transition
 ├── Http/Controllers/
 ├── Http/Middlewares/
@@ -66,6 +67,8 @@ Ne créer que les dossiers utiles. Le reste garde sa place habituelle :
 | Exposer des données                | Resource         | `Http/Resources/TaskResource.php`     |
 
 - Un controller ne contient aucune logique métier : il appelle un service, puis renvoie une page Inertia ou une redirection.
+- Un controller qui affiche une page hérite de `PageController` (`Core`) et appelle `renderPage()` avec un `PageDto`. Ne jamais appeler `Inertia::render()`, `inertia()` ou `Route::inertia()` ailleurs : un test le vérifie. Exemple : `TaskController`.
+- Construire `PageDto` avec des arguments nommés : `title` est obligatoire, `subtitle` et `props` sont optionnels. La prop `page` est réservée au titre et au sous-titre.
 - Ne jamais envoyer un modèle brut à une page : passer par une Resource.
 - Une règle métier non respectée lève une `ValidationException`, pour qu'Inertia transmette l'erreur au front.
 - Une policy refuse les visiteurs non connectés, sauf si son paramètre est `?User`. L'exemple l'utilise uniquement parce que le starter n'a pas encore de connexion.
@@ -85,6 +88,7 @@ resources/js/modules/<module>/
 ### Le back pilote le front
 
 - Les données arrivent par les props Inertia. Pas d'appel API direct, sauf besoin que les props ne couvrent pas.
+- Le titre et le sous-titre viennent du back : les lire avec `usePageMeta()` (`core/Services/page.service.ts`), sans les écrire en dur ni les déclarer en props. Exemple : `Pages/Index.vue`.
 - Le back calcule les droits et les actions possibles ; le front les affiche. Exemple : `can` et `nextStatuses` dans `TaskResource`, utilisés par `TaskItem.vue`.
 - Une information métier n'est définie qu'une fois, dans le back. Le front ne redéclare jamais les valeurs d'un enum PHP et ne compare jamais une valeur en dur (`status === 'done'`). Exemple : `TaskStatus.php` porte les valeurs, libellés, couleurs et transitions, et `TaskResource` les transmet.
 - Les types TypeScript décrivent la forme des données reçues, pas la liste des valeurs possibles.
