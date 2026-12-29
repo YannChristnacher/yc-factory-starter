@@ -33,7 +33,7 @@ S'il y a des modifications non commitées sans rapport avec la feature, demander
 
 ## 1. Cadrage
 
-1. Créer la branche depuis la branche principale (master) à jour. Si la mise à jour est impossible (pas de dépôt distant, divergence), le signaler.
+1. Créer la branche depuis la branche principale (main) à jour. Si la mise à jour est impossible (pas de dépôt distant, divergence), le signaler.
 2. Lire le code concerné avant de poser des questions : ne pas demander ce que le projet dit déjà.
 3. Challenger la demande : besoin réel, cas limites, droits, erreurs, données existantes, impact sur les autres modules, version plus simple possible. Poser les questions par petits groupes, avec une recommandation pour chacune.
 4. Quand le périmètre est clair, créer le fichier mémoire à partir du modèle ci-dessous, avec les critères d'acceptation. Chaque critère est numéroté, vérifiable, et décrit un comportement, pas une solution technique. Inclure les cas d'erreur et de droits.
