@@ -72,13 +72,13 @@ L'objectif est de permettre la connexion par email et mot de passe, avec « Rest
 
 | #   | Tâche                                    | Critères              | Fait |
 | --- | ---------------------------------------- | --------------------- | ---- |
-| 1   | Module Auth et déplacement de l'existant | CA19                  | [ ]  |
-| 2   | Connexion                                | CA1 à CA7, CA16, CA20 | [ ]  |
-| 3   | Protection de l'application              | CA14 à CA17           | [ ]  |
-| 4   | Demande de lien                          | CA8, CA9, CA16        | [ ]  |
-| 5   | Nouveau mot de passe                     | CA10 à CA13, CA16     | [ ]  |
-| 6   | Utilisateurs de test                     | CA18                  | [ ]  |
-| 7   | Documentation                            | aucun (périmètre)     | [ ]  |
+| 1   | Module Auth et déplacement de l'existant | CA19                  | [x]  |
+| 2   | Connexion                                | CA1 à CA7, CA16, CA20 | [x]  |
+| 3   | Protection de l'application              | CA14 à CA17           | [x]  |
+| 4   | Demande de lien                          | CA8, CA9, CA16        | [x]  |
+| 5   | Nouveau mot de passe                     | CA10 à CA13, CA16     | [x]  |
+| 6   | Utilisateurs de test                     | CA18                  | [x]  |
+| 7   | Documentation                            | aucun (périmètre)     | [x]  |
 
 ### Tâche 1 : module Auth et déplacement de l'existant
 
