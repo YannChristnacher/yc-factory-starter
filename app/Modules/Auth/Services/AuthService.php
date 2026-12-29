@@ -38,6 +38,14 @@ class AuthService
     }
 
     /**
+     * Auth::logout() would also disable "Rester connecté" on the other devices.
+     */
+    public function logout(): void
+    {
+        Auth::logoutCurrentDevice();
+    }
+
+    /**
      * @throws ValidationException
      */
     private function fail(mixed $message): never

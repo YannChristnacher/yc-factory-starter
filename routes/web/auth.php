@@ -18,3 +18,8 @@ Route::middleware('guest')
         Route::get('reset-password/{token}', [ResetPasswordController::class, 'create'])->name('password.reset');
         Route::post('reset-password', [ResetPasswordController::class, 'store'])->name('password.update');
     });
+
+// Outside /auth/, so that only a logged-in user can use them.
+Route::name('auth.')->group(function (): void {
+    Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
+});

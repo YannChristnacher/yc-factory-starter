@@ -7,6 +7,7 @@ use App\Modules\Auth\Services\AuthService;
 use App\Modules\Core\Dtos\PageDto;
 use App\Modules\Core\Http\Controllers\PageController;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Response;
 
 class LoginController extends PageController
@@ -34,5 +35,15 @@ class LoginController extends PageController
         $request->session()->regenerate();
 
         return redirect()->intended(route('home'));
+    }
+
+    public function destroy(Request $request): RedirectResponse
+    {
+        $this->auth->logout();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return to_route('auth.login');
     }
 }
