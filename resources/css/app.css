@@ -29,6 +29,11 @@
 :root {
     /* Nuxt UI uses the shade 500 by default, which is not a color of the logo. */
     --ui-primary: var(--color-brand-700);
+    /* The default shades are hard to read on a light background. */
+    --ui-success: var(--ui-color-success-800);
+    --ui-info: var(--ui-color-info-800);
+    --ui-warning: var(--ui-color-warning-800);
+    --ui-error: var(--ui-color-error-700);
     --ui-text-highlighted: var(--color-brand-700);
     /* The default shade is too light on the tinted backgrounds. */
     --ui-text-muted: var(--color-brand-600);
