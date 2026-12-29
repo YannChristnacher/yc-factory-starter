@@ -28,6 +28,8 @@ return Application::configure(basePath: dirname(__DIR__))
             RequireLogin::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
+        // Logs out the other devices when the password changes.
+        $middleware->authenticateSessions();
         // Laravel runs the login check early. Inertia must run before it, to adapt its redirection.
         $middleware->prependToPriorityList(AuthenticatesRequests::class, HandleInertiaRequests::class);
         $middleware->redirectTo(
