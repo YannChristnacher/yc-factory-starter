@@ -1,6 +1,6 @@
 # Thème et layouts
 
-Statut : cadrage
+Statut : développement
 
 ## Contexte et objectif
 
@@ -68,7 +68,47 @@ Couleurs du logo :
 
 ## Plan
 
-À compléter après validation du périmètre.
+| #   | Tâche                                        | Critères       | Fait |
+| --- | -------------------------------------------- | -------------- | ---- |
+| 1   | Thème du logo, clair uniquement              | CA1, CA2, CA3  | [ ]  |
+| 2   | En-tête dans le layout de l'application      | CA9 à CA12     | [ ]  |
+| 3   | Layout d'authentification et choix du layout | CA4 à CA8      | [ ]  |
+| 4   | Page de démonstration                        | CA6, CA7, CA13 | [ ]  |
+| 5   | Documentation et vérification finale         | tous           | [ ]  |
+
+### Tâche 1 : thème du logo, clair uniquement
+
+- Fichiers :
+    - `resources/css/app.css` (palette `brand` entre les deux couleurs du logo, ardoise en couleur principale, fonds légèrement bleutés)
+    - `vite.config.ts` (`primary: 'brand'` et `colorMode: false`, pour ignorer le système et un choix déjà enregistré)
+    - `resources/js/app.ts` (barre de progression), `resources/views/app.blade.php` (retrait de la classe `dark`)
+- Tests : pas de test dédié (configuration). Contrastes calculés et rendu vérifié dans Chromium.
+
+### Tâche 2 : en-tête dans le layout de l'application
+
+- Fichiers :
+    - `core/Services/page.service.ts` (indiquer si le fil d'Ariane mérite d'être affiché)
+    - `core/Components/AppHeader` (fil d'Ariane, `h1`, sous-titre), placé dans `core/Layouts/AppLayout.vue`
+    - `Welcome.vue` et `_example/Pages/Index.vue` (retrait du titre et du fil d'Ariane)
+- Tests : `page.service.test.ts` (fil masqué avec zéro ou une entrée, affiché à partir de deux, suivi de la navigation).
+
+### Tâche 3 : layout d'authentification et choix du layout
+
+- Fichiers :
+    - `core/Layouts/RootLayout.vue` (`UApp` et `Head`, communs aux deux layouts)
+    - `core/Layouts/AuthLayout.vue` (fond uni, card centrée)
+    - `core/Services/layout.service.ts` (reconnaître un segment `auth`), utilisé par `app.ts`
+- Tests : `layout.service.test.ts` (`/auth/login`, `/admin/auth/login`, `/authors`, `/example/tasks?from=/auth/login`, `/`).
+
+### Tâche 4 : page de démonstration
+
+- Fichiers : `AuthExampleController`, `routes/web/example.php`, `routes/breadcrumbs/example.php`, `_example/Pages/AuthExample.vue` (faux formulaire inactif)
+- Tests : `AuthExampleTest` (affichage sans connexion avec titre et sous-titre, 404 en production).
+
+### Tâche 5 : documentation et vérification finale
+
+- Fichiers : `docs/archi.md` (couleurs, choix du layout, titre affiché par le layout)
+- Tests : toutes les vérifications, le build, puis Chromium sur ordinateur et mobile. CA10 est vérifié avec un sous-titre temporaire, non commité.
 
 ## Décisions et écarts
 
