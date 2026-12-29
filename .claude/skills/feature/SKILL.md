@@ -81,8 +81,14 @@ En cas de problème :
 1. Lancer toutes les vérifications back et front de `docs/archi.md`, ainsi que le build.
 2. Reprendre chaque critère et indiquer le test, ou la vérification manuelle, qui le prouve. Un critère non prouvé est signalé comme tel.
 3. Relire le diff complet par rapport à la branche principale : code mort, oublis, écarts avec `docs/archi.md`.
-4. Compléter la section « Livraison », passer le statut à `livré` et commiter.
-5. Résumer à l'utilisateur : ce qui a été fait, les points d'attention pour la relecture, les difficultés et écarts au plan, le résultat des vérifications, et ce qu'il doit tester à la main.
+4. Mettre à jour la documentation touchée par la feature :
+    - `docs/modele-donnees.md` : table, relation ou règle de suppression ;
+    - `docs/modules.md` : module, service important ou dépendance entre modules ;
+    - `docs/requete.md` et `docs/datatables.md` : fonctionnement commun décrit dans ces documents ;
+    - `docs/archi.md` : seulement pour une nouvelle règle, valable au-delà de la feature ;
+    - `README.md` : installation, commande ou fonctionnalité listée.
+5. Compléter la section « Livraison », passer le statut à `livré` et commiter.
+6. Résumer à l'utilisateur : ce qui a été fait, les points d'attention pour la relecture, les difficultés et écarts au plan, le résultat des vérifications, et ce qu'il doit tester à la main.
 
 ## Modèle du fichier mémoire
 

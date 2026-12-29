@@ -6,6 +6,8 @@ Ce guide fixe les règles de développement du projet. Chaque règle est illustr
 - Front : `resources/js/modules/_example`
 - Page : <http://localhost:8000/example/tasks> (connexion requise, répond 404 en production)
 
+Le fonctionnement (modules, requêtes, données, tableaux) est expliqué dans les autres documents, listés dans `README.md`.
+
 ## Stack
 
 | Domaine       | Choix                                                |
@@ -179,14 +181,16 @@ Pas de préfixe `I` sur les interfaces. Le préfixe `_` est réservé au module 
 
 ## Commandes
 
-| Action               | Commande                                                                              |
-| -------------------- | ------------------------------------------------------------------------------------- |
-| Démarrer             | `docker compose up -d`                                                                |
-| Vérifier le back     | `docker compose exec php composer test`                                               |
-| Vérifier le front    | `docker compose exec node npm run check` (puis `types:check`, `test`)                 |
-| Corriger le format   | `docker compose exec php composer lint`, `docker compose exec node npm run check:fix` |
-| Régénérer les routes | `docker compose exec php php artisan wayfinder:generate --with-form`                  |
-| Créer un admin       | `docker compose exec php php artisan user:create-admin`                               |
+`make` liste toutes les commandes. Sans `make`, lancer la commande complète.
+
+| Action               | Raccourci          | Commande complète                                                                     |
+| -------------------- | ------------------ | ------------------------------------------------------------------------------------- |
+| Démarrer             | `make up`          | `docker compose up -d`                                                                |
+| Vérifier le back     | `make check-back`  | `docker compose exec php composer test`                                               |
+| Vérifier le front    | `make check-front` | `docker compose exec node npm run check` (puis `types:check`, `test`)                 |
+| Corriger le format   | `make fix`         | `docker compose exec php composer lint`, `docker compose exec node npm run check:fix` |
+| Régénérer les routes | `make routes`      | `docker compose exec php php artisan wayfinder:generate --with-form`                  |
+| Créer un admin       | `make admin`       | `docker compose exec php php artisan user:create-admin`                               |
 
 Avant de terminer une tâche, les vérifications back et front doivent passer. La CI lance les mêmes avec `composer ci:check`.
 
