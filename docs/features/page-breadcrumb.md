@@ -49,7 +49,7 @@ L'objectif est d'ajouter un fil d'Ariane décrit dans le back, module par module
 | 2   | Envoi par `PageController`      | CA1, CA5, CA6, CA8, CA10 | [x]  |
 | 3   | Composable                      | CA7                      | [x]  |
 | 4   | Affichage dans l'exemple        | CA9, CA10                | [x]  |
-| 5   | Documentation                   | aucun (périmètre)        | [ ]  |
+| 5   | Documentation                   | aucun (périmètre)        | [x]  |
 
 ### Tâche 1 : package, définitions et service (CA1, CA2, CA3, CA4, CA5, CA6)
 
