@@ -1,6 +1,6 @@
 # Authentification
 
-Statut : développement
+Statut : livré
 
 ## Contexte et objectif
 
@@ -135,5 +135,30 @@ L'objectif est de permettre la connexion par email et mot de passe, avec « Rest
 - Les emails partent directement, sans file : aucun worker ne tourne dans Docker.
 - Spatie enregistre le nom de la classe `User` avec chaque rôle attribué. Après son déplacement, les rôles déjà en base ne sont plus reconnus : un `migrate:fresh --seed` est nécessaire.
 - La durée de 30 jours est portée par l'expiration du cookie, comme le prévoit Laravel : elle court depuis la connexion et n'est pas prolongée à chaque visite.
+- Tâches 4 et 5 réalisées dans l'ordre inverse : l'email de la première contient un lien vers la page de la seconde.
+- L'email part juste après la réponse (`defer()`), et non pendant la requête : attendre le serveur d'envoi aurait révélé, par la durée, que le compte existe (CA9). En contrepartie, un échec d'envoi n'est visible que dans les journaux.
+- Les messages de succès et d'erreur passent par un nouveau service de `Core`, `AlertService`, affiché par les deux layouts. Il n'était pas détaillé dans le plan.
+- Tests existants modifiés : ceux qui ouvraient l'accueil ou les tâches en visiteur se connectent (CA14). La partie « visiteur » du test sur la liste des tâches est supprimée, car ce cas n'existe plus.
+- `UserSeeder` vérifie aussi lui-même l'environnement, car il peut être lancé seul.
 
 ## Livraison
+
+Vérifications passées : Pint, PHPStan, Pest (149 tests), `vp check`, `vue-tsc`, Vitest (29 tests) et build. Parcours complet vérifié dans Chromium, sur ordinateur et mobile, avec un email reçu dans Mailpit.
+
+| Critère     | Preuve                                                                                                      |
+| ----------- | ----------------------------------------------------------------------------------------------------------- |
+| CA1         | `LoginTest` ; case décochée et lien vérifiés dans Chromium                                                  |
+| CA2 à CA5   | `LoginTest`                                                                                                 |
+| CA6, CA7    | `LoginTest` ; reconnexion avec le seul cookie de 30 jours vérifiée dans Chromium                            |
+| CA8, CA9    | `ForgotPasswordTest`, `ResetPasswordTest` (60 minutes) ; email reçu dans Mailpit                            |
+| CA10 à CA12 | `ResetPasswordTest`, Chromium                                                                               |
+| CA13        | `ResetPasswordTest`, Chromium avec deux navigateurs ; le test échoue si `authenticateSessions()` est retiré |
+| CA14 à CA17 | `AccessTest` ; CA16 aussi dans `LoginTest` et `ForgotPasswordTest`                                          |
+| CA18        | `DatabaseSeederTest`                                                                                        |
+| CA19        | `RoleTest`, `UserServiceTest`, `CreateAdminCommandTest`, `SharedUserTest`, `ArchitectureTest`               |
+| CA20        | `LoginTest`                                                                                                 |
+
+À prévoir :
+
+- La déconnexion, sans laquelle il faut effacer les cookies pour changer de compte.
+- En production : un service d'envoi d'emails, et `APP_NAME`, repris dans l'email. Derrière un proxy, configurer les proxys de confiance, sinon tous les visiteurs partagent la même adresse IP pour la limitation des tentatives.

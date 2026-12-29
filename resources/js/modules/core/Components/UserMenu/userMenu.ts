@@ -7,7 +7,7 @@ export const useUserMenu = () => {
     const page = usePage<SharedProps>();
     const label = computed(() => page.props.auth.user?.name ?? 'Mon compte');
 
-    // Disabled until the profile page and the login exist.
+    // Disabled until the profile page and the logout exist.
     const items: DropdownMenuItem[] = [
         { label: 'Profil', icon: 'i-lucide-user-round', disabled: true },
         { label: 'Déconnexion', icon: 'i-lucide-log-out', disabled: true },
