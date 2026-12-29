@@ -35,7 +35,12 @@ describe('profile.service', () => {
         expect(options.preserveScroll).toBe('errors');
         expect(reset).not.toHaveBeenCalled();
 
-        options.onFinish();
-        expect(reset).toHaveBeenCalledOnce();
+        options.onError();
+        expect(reset).toHaveBeenCalledTimes(1);
+
+        // Not onFinish: after a success, reset() gives back the values just sent.
+        options.onSuccess();
+        expect(reset).toHaveBeenCalledTimes(2);
+        expect(options.onFinish).toBeUndefined();
     });
 });
