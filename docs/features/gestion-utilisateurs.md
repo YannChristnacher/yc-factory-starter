@@ -81,7 +81,7 @@ L'objectif est d'ouvrir une section « Administration », réservée au rôle `a
 
 | #   | Tâche                             | Critères                          | Fait |
 | --- | --------------------------------- | --------------------------------- | ---- |
-| 1   | Dernière connexion                | CA12                              | [ ]  |
+| 1   | Dernière connexion                | CA12                              | [x]  |
 | 2   | Tableau réutilisable, back        | CA5 à CA10                        | [ ]  |
 | 3   | Tableau réutilisable, front       | CA7 à CA9, CA11                   | [ ]  |
 | 4   | Liste des utilisateurs            | CA1 à CA11, CA13, CA20            | [ ]  |

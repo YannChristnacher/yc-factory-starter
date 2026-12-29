@@ -81,6 +81,12 @@ class UserService
         return DB::transaction(fn (): User => $user->syncRoles($role));
     }
 
+    public function recordLogin(User $user): void
+    {
+        // The account itself has not changed: keep its update date.
+        User::withoutTimestamps(fn (): bool => $user->forceFill(['last_login_at' => now()])->save());
+    }
+
     /**
      * Relying on the database, not on a query before, also covers two changes at the same time.
      *
