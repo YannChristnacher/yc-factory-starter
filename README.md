@@ -72,6 +72,7 @@ Le projet est configuré pour Claude Code. Tout est versionné : chaque dévelop
 | `docs/archi.md`                         | Règles d'architecture, communes aux humains et à l'IA                            |
 | `_Example` (back) et `_example` (front) | Module modèle, à lire avant d'en écrire un nouveau                               |
 | `.claude/skills/`                       | Skills du projet                                                                 |
+| `docs/projet.md`                        | Vision, règles métier et ordre des features. Créé par `/cadrage`                 |
 | `docs/features/`                        | Mémoire partagée : un fichier par feature, avec périmètre, critères et décisions |
 
 ### Skills
@@ -80,9 +81,12 @@ Le projet est configuré pour Claude Code. Tout est versionné : chaque dévelop
 
 | Skill                                                   | Usage                                                  |
 | ------------------------------------------------------- | ------------------------------------------------------ |
+| `/cadrage Une application pour suivre mes factures`     | Définir le projet avec l'IA et écrire `docs/projet.md` |
 | `/feature export-factures Exporter les factures en CSV` | Développer une feature en TDD                          |
 | `/fix La recherche ignore les accents`                  | Corriger un bug, en partant d'un test qui le reproduit |
 | `/init-project Mon projet`                              | Transformer une copie du starter en nouveau projet     |
+
+`/cadrage` pose des questions, propose un découpage, puis écrit la vision, les règles métier et les features dans l'ordre. `/feature` s'appuie ensuite sur ce document.
 
 `/feature` suit quatre étapes : cadrage, plan, développement, livraison. Il attend un accord après le cadrage et après le plan. Pour reprendre une feature interrompue, le relancer avec son nom.
 
@@ -107,8 +111,9 @@ Chaque skill commite sur sa propre branche et ne pushe jamais.
 
 1. Copier le dépôt et suivre l'installation.
 2. Lancer `/init-project` : il change le nom, le logo, les couleurs et la documentation. Le détail des fichiers est dans `.claude/skills/init-project/SKILL.md`, pour le faire à la main.
-3. Avec `/feature`, remplacer la page d'accueil et adapter les rôles.
-4. En production, créer le premier admin avec `php artisan user:create-admin` : les comptes de développement n'y sont pas créés.
+3. Lancer `/cadrage` : il pose des questions sur le projet et écrit dans `docs/projet.md` les features à développer.
+4. Lancer `/feature` pour chacune, dans l'ordre.
+5. En production, créer le premier admin avec `php artisan user:create-admin` : les comptes de développement n'y sont pas créés.
 
 Pour faire tourner deux projets en même temps, changer dans `.env` les ports `APP_PORT` (et `APP_URL`, qui le contient), `FORWARD_VITE_PORT`, `FORWARD_DB_PORT`, `FORWARD_REDIS_PORT` et `FORWARD_MAILPIT_PORT`.
 
