@@ -1,17 +1,18 @@
 # "make" alone lists the commands. The text after "##" is their description.
 
 COMPOSE := docker compose
-PHP := $(COMPOSE) exec php
-NODE := $(COMPOSE) exec node
+# T=-T disables the terminal, for the Git hooks.
+PHP := $(COMPOSE) exec $(T) php
+NODE := $(COMPOSE) exec $(T) node
 ARTISAN := $(PHP) php artisan
 
 .DEFAULT_GOAL := help
 
 # No target is a file: without this, a "docs" or "test" file would disable its command.
-.PHONY: help install up down restart build ps logs \
+.PHONY: help install hooks require-up up down restart build ps logs \
 	shell shell-node artisan composer npm tinker queue \
 	migrate seed fresh admin routes \
-	check check-back check-front test test-back test-front fix
+	check check-format check-back check-front test test-back test-front fix
 
 help: ## Afficher cette aide
 	@awk 'BEGIN { FS = ":.*## " } \
@@ -22,11 +23,21 @@ help: ## Afficher cette aide
 
 install: ## Installer le projet (peut être relancé sans risque)
 	@test -f .env || cp .env.example .env
+	@if git rev-parse --git-dir >/dev/null 2>&1; then $(MAKE) -s hooks; fi
 	$(COMPOSE) run --rm php composer install
 	@# A new key would make the existing sessions and encrypted data unreadable.
 	@grep -q '^APP_KEY=.' .env || $(COMPOSE) run --rm php php artisan key:generate
 	$(COMPOSE) up -d
 	$(ARTISAN) migrate --seed
+
+hooks: ## Activer les vérifications avant un commit et un push
+	git config core.hooksPath .githooks
+
+require-up:
+	@for name in php node; do \
+		$(COMPOSE) ps --status running --services | grep -qx $$name \
+			|| { echo 'Les conteneurs ne tournent pas : lancer make up.' >&2; exit 1; }; \
+	done
 
 up: ## Démarrer les conteneurs
 	$(COMPOSE) up -d
@@ -91,6 +102,10 @@ admin: ## Créer un administrateur
 ##@ Qualité
 
 check: check-back check-front ## Tout vérifier, comme la CI
+
+check-format: ## Vérifier seulement le format et le lint (rapide)
+	$(PHP) composer lint:check
+	$(NODE) npm run check
 
 check-back: ## Vérifier le back : format, types, tests
 	$(PHP) composer test

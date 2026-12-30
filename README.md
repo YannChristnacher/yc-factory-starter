@@ -88,6 +88,21 @@ Le projet est configuré pour Claude Code. Tout est versionné : chaque dévelop
 
 Chaque skill commite sur sa propre branche et ne pushe jamais.
 
+## Vérifications automatiques
+
+| Quand                                        | Quoi                                                          | Où                                      |
+| -------------------------------------------- | ------------------------------------------------------------- | --------------------------------------- |
+| Avant un commit                              | Format et lint                                                | Sur sa machine (`.githooks/pre-commit`) |
+| Avant un push                                | Tout `make check`                                             | Sur sa machine (`.githooks/pre-push`)   |
+| Pull request et `main`                       | Les mêmes vérifications, le build et les migrations sur MySQL | GitHub (`tests.yml`)                    |
+| Chaque lundi, et si les dépendances changent | Failles connues                                               | GitHub (`audit.yml`)                    |
+| Chaque semaine                               | Mises à jour des dépendances, en pull requests                | GitHub (`dependabot.yml`)               |
+
+- `make install` active les hooks. Sur une copie déjà installée : `make hooks`.
+- Les conteneurs doivent tourner. En cas d'urgence, `--no-verify` passe outre.
+- Les hooks vérifient les fichiers présents sur le disque, même ceux qui ne sont pas commités.
+- Sur GitHub, protéger `main` (Settings > Rules) et rendre obligatoires les jobs `ci` et `migrations` de `tests.yml`. Ne pas rendre `audit` obligatoire : il ne tourne pas sur toutes les pull requests.
+
 ## Démarrer un nouveau projet
 
 1. Copier le dépôt et suivre l'installation.

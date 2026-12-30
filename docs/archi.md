@@ -192,7 +192,9 @@ Pas de préfixe `I` sur les interfaces. Le préfixe `_` est réservé au module 
 | Régénérer les routes | `make routes`      | `docker compose exec php php artisan wayfinder:generate --with-form`                  |
 | Créer un admin       | `make admin`       | `docker compose exec php php artisan user:create-admin`                               |
 
-Avant de terminer une tâche, les vérifications back et front doivent passer. La CI lance les mêmes avec `composer ci:check`.
+Avant de terminer une tâche, les vérifications back et front doivent passer. La CI lance les mêmes avec `composer ci:check`, et les migrations sur MySQL.
+
+Des hooks Git vérifient le format avant un commit et tout le reste avant un push. S'ils refusent, corriger la cause : ne pas utiliser `--no-verify` sans l'accord de l'utilisateur.
 
 ## Créer un module
 
