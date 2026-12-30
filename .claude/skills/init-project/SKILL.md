@@ -74,4 +74,4 @@ Travailler sur une branche `chore/init-project`.
 3. Chercher les restes : `git grep -niE "yc.factory|starter"`. Justifier ceux qui restent.
 4. Commiter : `chore: initialize the project`.
 5. Résumer : ce qui a changé, ce qui garde la valeur du starter, et ce qu'il faut regarder à la main (page de connexion, menu, onglet du navigateur).
-6. Proposer la suite avec `/feature` : remplacer la page d'accueil, adapter les rôles, puis la première fonctionnalité métier.
+6. Proposer la suite : `/cadrage` pour définir le projet et la liste de ses features, puis `/feature` pour chacune.
